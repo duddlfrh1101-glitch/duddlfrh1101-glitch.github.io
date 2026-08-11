@@ -168,14 +168,21 @@
       background-position: center;
     }
 
-    /* 배경 위에 덧씌우는 빛 번짐. 사진이 있어도 없어도 분위기를 만들어 줍니다. */
+    /* 사진 위에 덧씌우는 막입니다.
+       글자가 있는 왼쪽은 진하게, 사진을 보여줄 오른쪽은 옅게 덮어서
+       글씨는 잘 읽히고 사진도 살아 있게 만듭니다. */
     .hero::before {
       content: '';
       position: absolute; inset: 0;
       background:
-        radial-gradient(56% 46% at 78% 14%, rgba(232,35,42,.30), transparent 62%),
-        radial-gradient(64% 54% at 10% 92%, rgba(14,92,62,.42), transparent 66%),
-        linear-gradient(180deg, rgba(9,11,12,.74) 0%, rgba(9,11,12,.52) 42%, rgba(9,11,12,.92) 100%);
+        /* 오른쪽 위 붉은 빛 (브랜드색) */
+        radial-gradient(56% 46% at 80% 12%, rgba(232,35,42,.26), transparent 62%),
+        /* 사진이 없을 때를 대비한 초록 필드 빛 */
+        radial-gradient(64% 54% at 8% 94%, rgba(14,92,62,.34), transparent 66%),
+        /* 왼쪽(글자 자리)을 진하게 덮는 막 */
+        linear-gradient(95deg, rgba(8,10,11,.90) 0%, rgba(8,10,11,.60) 40%, rgba(8,10,11,.14) 70%, rgba(8,10,11,.34) 100%),
+        /* 위아래를 정리해 주는 막 */
+        linear-gradient(180deg, rgba(8,10,11,.42) 0%, rgba(8,10,11,.12) 45%, rgba(8,10,11,.74) 100%);
     }
     /* 아주 옅은 입자 질감 (밋밋한 그라데이션 느낌을 없애줍니다) */
     .hero::after {
@@ -218,7 +225,7 @@
     .hero .lead {
       font-size: clamp(13.5px, 1.3vw, 15.5px);
       line-height: 1.9;
-      color: rgba(255,255,255,.78);
+      color: rgba(255,255,255,.88);   /* 사진 위에 얹히므로 조금 더 또렷하게 */
       margin-bottom: 34px;
       word-break: keep-all;   /* 한글 단어가 중간에서 잘리지 않게 */
     }
@@ -631,6 +638,12 @@
       .pick .pick-body { padding: 2px 4px; }
     }
     @media (max-width: 900px) {
+      /* 좁은 화면에서는 글자가 화면 전체를 쓰므로, 사진을 고르게 덮어 줍니다 */
+      .hero::before {
+        background:
+          radial-gradient(60% 40% at 80% 8%, rgba(232,35,42,.26), transparent 62%),
+          linear-gradient(180deg, rgba(8,10,11,.78) 0%, rgba(8,10,11,.62) 45%, rgba(8,10,11,.90) 100%);
+      }
       .brand-top { flex-direction: column; align-items: flex-start; gap: 22px; }
       .brand-top .right { max-width: 100%; }
       .values { grid-template-columns: 1fr; }
