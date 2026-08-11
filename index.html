@@ -3,553 +3,1036 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>알바트로스 | 이달의 골프 핫템</title>
+  <title>ALBATROSS | 골프 장비 큐레이션</title>
+  <meta name="description" content="파(Par)를 넘어 상상 그 이상의 스코어로. 검증된 골프 장비만 골라 담은 큐레이션 플랫폼, 알바트로스.">
   <link rel="stylesheet" as="style" crossorigin
         href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 
   <style>
-    /* ========== 디자인 담당 (CSS) ========== */
+    /* =========================================================
+       ALBATROSS 메인 홈페이지 (PC 와이드형)
+       - index.html : 지금 이 파일. 첫인상을 담당하는 대문 페이지
+       - list.html  : 휴대폰 크기의 TOP5 게시판 (카테고리별 순위)
+       ========================================================= */
 
     :root {
-      --green:       #0f3d2e;
-      --green-light: #1e6e4f;
-      --bg:          #f4f5f7;
-      --card:        #ffffff;
-      --text:        #1a1d21;
-      --muted:       #8b8478;
-      --line:        #e9e6de;
-      --gold:        #b8933f;
-      --gold-light:  #e4c874;
-      --silver:      #9aa4ae;
-      --bronze:      #b07b4f;
+      --red:       #e8232a;   /* 브랜드 강조색 (레퍼런스의 빨강) */
+      --red-dark:  #c4161c;
+      --dark:      #2a2a2a;   /* 어두운 구역 배경 */
+      --darker:    #1c1c1c;   /* 푸터 */
+      --ink:       #1a1d21;   /* 본문 글자 */
+      --muted:     #8b8b8b;
+      --line:      #e6e6e6;
+      --bg:        #ffffff;
     }
 
     * { margin: 0; padding: 0; box-sizing: border-box; }
 
+    html { scroll-behavior: smooth; }
+
     body {
       font-family: 'Pretendard', 'Malgun Gothic', sans-serif;
+      color: var(--ink);
       background: var(--bg);
-      color: var(--text);
-      max-width: 480px;
-      margin: 0 auto;
-      padding-bottom: 84px;
-      letter-spacing: -.1px;
+      letter-spacing: -.2px;
+      overflow-x: hidden;   /* 가로 스크롤 방지 */
     }
 
-    /* ----- 상단 헤더 ----- */
-    header {
-      background: var(--green);
-      color: white;
-      padding: 28px 22px 22px;
+    a { text-decoration: none; color: inherit; }
+    button { font-family: inherit; cursor: pointer; border: none; background: none; }
+
+    /* 구역 안쪽 내용의 최대 너비. 화면이 아무리 넓어도 이 폭을 넘지 않습니다. */
+    .inner { width: min(1180px, 88vw); margin: 0 auto; }
+
+    /* ---------------------------------------------------------
+       사진 자리
+       images 폴더에 파일을 넣으면 자동으로 사진이 깔리고,
+       파일이 없으면 아래 그라데이션이 그대로 보입니다.
+       (사진이 없어도 화면이 비어 보이지 않게 하는 장치입니다)
+       --------------------------------------------------------- */
+    /* 배경을 두 겹으로 깝니다.
+       위층 = 사진(--photo), 아래층 = 사진이 없을 때 보이는 은은한 무늬.
+       사진 파일이 없으면 위층은 아무것도 안 그려지고 아래 무늬가 그대로 보입니다.
+       그래서 사진 주소는 background-image 가 아니라 --photo 에 적습니다. */
+    .ph {
+      --photo: none;
+      background-image:
+        var(--photo),
+        repeating-linear-gradient(135deg, rgba(255,255,255,.05) 0 2px, transparent 2px 10px),
+        radial-gradient(120% 90% at 25% 12%, rgba(255,255,255,.16), transparent 62%),
+        linear-gradient(150deg, #45514c 0%, #2c3335 55%, #1e2325 100%);
+      background-position: center;
+      background-size: cover;
+      background-repeat: no-repeat;
       position: relative;
     }
-    header .brand {
-      font-size: 12px;
-      font-weight: 600;
-      letter-spacing: 2.5px;
-      text-transform: uppercase;
-      color: var(--gold-light);
-      margin-bottom: 12px;
-    }
-    header .month { font-size: 12.5px; opacity: .7; letter-spacing: .3px; margin-bottom: 4px; }
-    header h1     { font-size: 22px; font-weight: 700; letter-spacing: -.3px; }
 
-    /* ----- 카테고리 버튼 줄 (누르면 그 구역만 보임) ----- */
-    .tabs {
-      display: flex;
-      gap: 7px;
-      padding: 14px 20px;
-      overflow-x: auto;
-      position: sticky;      /* 스크롤해도 위에 붙어있게 */
-      top: 0;
-      background: var(--bg);
-      z-index: 10;
-      border-bottom: 1px solid var(--line);
-    }
-    .tab {
-      flex-shrink: 0;
-      padding: 7px 15px;
-      border: 1px solid var(--line);
-      border-radius: 999px;
-      background: var(--card);
-      color: var(--muted);
-      font-size: 13.5px;
-      font-weight: 500;
-      font-family: inherit;
-      cursor: pointer;
-      transition: background .15s, color .15s, border-color .15s;
-    }
-    .tab.on {
-      background: var(--text);
-      border-color: var(--text);
-      color: white;
-      font-weight: 700;
-    }
-
-    /* ----- 카테고리 구역 ----- */
-    .section { padding: 8px 20px 22px; }
-
-    .section-head {
+    /* =========================================================
+       1. 상단 고정 헤더
+       ========================================================= */
+    header {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
       display: flex;
       align-items: center;
-      gap: 9px;
-      margin-bottom: 12px;
+      justify-content: space-between;
+      padding: 26px clamp(20px, 4vw, 46px);
+      transition: background .3s, padding .3s;
     }
-    .section-head .ico {
-      width: 34px; height: 34px;
-      border-radius: 10px;
-      background: var(--card);
-      border: 1px solid var(--line);
-      display: flex; align-items: center; justify-content: center;
-      font-size: 17px;
-    }
-    .section-head h2   { font-size: 17px; font-weight: 700; letter-spacing: -.2px; }
-    .section-head .top {
-      margin-left: auto;
-      font-size: 10.5px;
-      font-weight: 700;
-      letter-spacing: .3px;
-      color: var(--gold);
-      background: none;
-      border: 1px solid var(--gold-light);
-      padding: 3px 9px;
-      border-radius: 999px;
+    /* 스크롤을 내리면 배경이 생기면서 살짝 얇아집니다 */
+    header.solid {
+      background: rgba(26,29,33,.93);
+      padding-top: 16px; padding-bottom: 16px;
+      backdrop-filter: blur(6px);
     }
 
-    /* ----- 사진 칸 공통 ----- */
-    /* 사진이 있으면 이모지를 덮고, 사진 파일이 없으면 이모지가 그대로 보입니다. */
-    .thumb { position: relative; overflow: hidden; }
-    .thumb img {
-      position: absolute;
-      top: 0; left: 0;
-      width: 100%; height: 100%;
-      object-fit: cover;   /* 비율 안 깨지게 꽉 채워 자르기 */
+    .logo {
+      font-size: 21px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      color: #fff;
     }
+    .logo b { color: #fff; }
+    .logo span { font-weight: 400; opacity: .85; }
 
-    /* ----- 눌러서 쿠팡으로 이동하는 카드 ----- */
-    /* 카드 전체를 링크(a)로 만들되, 링크 특유의 파란 밑줄은 없앱니다. */
-    a.hero, a.row { text-decoration: none; color: inherit; }
-    a.hero:active, a.row:active { background: var(--bg); }
+    .head-right { display: flex; align-items: center; gap: 14px; }
 
-    /* ----- 1위: 크게 강조 ----- */
+    .head-link {
+      color: #fff;
+      font-size: 12.5px;
+      font-weight: 600;
+      letter-spacing: .5px;
+      opacity: .85;
+    }
+    .head-link:hover { opacity: 1; }
+
+    /* 오른쪽 빨간 사각 메뉴(햄버거) 버튼 */
+    .burger {
+      width: 42px; height: 42px;
+      background: var(--red);
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      gap: 5px;
+    }
+    .burger i {
+      display: block;
+      width: 18px; height: 2px;
+      background: #fff;
+      transition: transform .3s, opacity .3s;
+    }
+    .burger.open i:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+    .burger.open i:nth-child(2) { opacity: 0; }
+    .burger.open i:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+    /* 햄버거를 누르면 덮이는 전체 메뉴 */
+    .menu {
+      position: fixed; inset: 0;
+      z-index: 90;
+      background: rgba(232,35,42,.97);
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      gap: 6px;
+      opacity: 0; visibility: hidden;
+      transition: opacity .35s, visibility .35s;
+    }
+    .menu.open { opacity: 1; visibility: visible; }
+    .menu a {
+      color: #fff;
+      font-size: clamp(24px, 4vw, 40px);
+      font-weight: 800;
+      letter-spacing: -.5px;
+      padding: 8px 0;
+      opacity: .82;
+      transition: opacity .2s, transform .2s;
+    }
+    .menu a:hover { opacity: 1; transform: translateX(6px); }
+    .menu .m-sub { font-size: 13px; font-weight: 500; opacity: .8; margin-top: 22px; letter-spacing: 0; }
+
+    /* =========================================================
+       2. 히어로 (첫 화면 배너)
+       왼쪽에 글, 오른쪽에 이달의 1위 카드, 맨 아래 브랜드 흐르는 줄.
+       ========================================================= */
     .hero {
+      position: relative;
+      min-height: 100svh;      /* 휴대폰 주소창을 뺀 실제 화면 높이 */
       display: flex;
-      gap: 14px;
-      background: var(--card);
-      border: 1px solid var(--line);
-      border-top: 2px solid var(--gold);
-      border-radius: 10px;
-      padding: 16px;
+      align-items: center;
+      color: #fff;
+      overflow: hidden;
+      padding: 120px 0 90px;
+      --photo: url('images/hero.jpg');   /* 사진이 없으면 아래 색이 보입니다 */
+      background-color: #0b0d0e;
+      background-image: var(--photo);
+      background-size: cover;
+      background-position: center;
+    }
+
+    /* 배경 위에 덧씌우는 빛 번짐. 사진이 있어도 없어도 분위기를 만들어 줍니다. */
+    .hero::before {
+      content: '';
+      position: absolute; inset: 0;
+      background:
+        radial-gradient(56% 46% at 78% 14%, rgba(232,35,42,.30), transparent 62%),
+        radial-gradient(64% 54% at 10% 92%, rgba(14,92,62,.42), transparent 66%),
+        linear-gradient(180deg, rgba(9,11,12,.74) 0%, rgba(9,11,12,.52) 42%, rgba(9,11,12,.92) 100%);
+    }
+    /* 아주 옅은 입자 질감 (밋밋한 그라데이션 느낌을 없애줍니다) */
+    .hero::after {
+      content: '';
+      position: absolute; inset: 0;
+      opacity: .06;
+      mix-blend-mode: overlay;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    .hero-in {
+      position: relative; z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: clamp(30px, 5vw, 70px);
+    }
+    .hero-txt { max-width: 620px; }
+
+    /* 작은 머리글 앞의 빨간 짧은 선 */
+    .eyebrow {
+      display: flex; align-items: center; gap: 12px;
+      font-size: 11.5px; font-weight: 700;
+      letter-spacing: 3px;
+      color: rgba(255,255,255,.72);
+      margin-bottom: 26px;
+    }
+    .eyebrow i { display: block; width: 30px; height: 2px; background: var(--red); }
+
+    .hero h1 {
+      font-size: clamp(34px, 5.2vw, 64px);
+      font-weight: 800;
+      letter-spacing: -.035em;   /* 글자 크기에 맞춰 자간이 같이 줄어듭니다 */
+      line-height: 1.22;
+      margin-bottom: 22px;
+      word-break: keep-all;
+    }
+    .hero h1 em { font-style: normal; color: #ff5a60; }
+
+    .hero .lead {
+      font-size: clamp(13.5px, 1.3vw, 15.5px);
+      line-height: 1.9;
+      color: rgba(255,255,255,.78);
+      margin-bottom: 34px;
+      word-break: keep-all;   /* 한글 단어가 중간에서 잘리지 않게 */
+    }
+
+    .hero-btns { display: flex; gap: 10px; flex-wrap: wrap; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 9px;
+      padding: 15px 30px;
+      font-size: 14px; font-weight: 700;
+      letter-spacing: -.2px;
+      border: 1px solid transparent;
+      transition: background .2s, color .2s, border-color .2s;
+    }
+    .btn-red   { background: var(--red); color: #fff; }
+    .btn-red:hover { background: var(--red-dark); }
+    .btn-ghost { background: transparent; color: #fff; border-color: rgba(255,255,255,.45); }
+    .btn-ghost:hover { background: #fff; color: var(--ink); border-color: #fff; }
+
+    /* 숫자 세 개로 신뢰감 주기 */
+    .stats {
+      display: flex; gap: clamp(22px, 3vw, 40px);
+      margin-top: 40px;
+      padding-top: 26px;
+      border-top: 1px solid rgba(255,255,255,.14);
+    }
+    .stats div { font-size: 11.5px; color: rgba(255,255,255,.55); letter-spacing: .2px; }
+    .stats b { display: block; font-size: 21px; font-weight: 800; color: #fff; letter-spacing: -.5px; margin-bottom: 4px; }
+
+    /* ----- 오른쪽 '이달의 1위' 카드 ----- */
+    .pick {
+      width: 296px; flex-shrink: 0;
+      background: rgba(255,255,255,.07);
+      border: 1px solid rgba(255,255,255,.16);
+      backdrop-filter: blur(10px);
+      padding: 14px;
+      transition: transform .3s, border-color .3s;
+    }
+    .pick:hover { transform: translateY(-6px); border-color: rgba(255,255,255,.4); }
+    .pick .pick-ph { height: 176px; position: relative; }
+    .pick .pick-rank {
+      position: absolute; top: 0; left: 0;
+      background: var(--red); color: #fff;
+      font-size: 11px; font-weight: 800; letter-spacing: .5px;
+      padding: 6px 11px;
+    }
+    .pick .pick-body { padding: 17px 4px 4px; }
+    .pick .pick-label { font-size: 10.5px; font-weight: 700; letter-spacing: 1.5px; color: #ff5a60; margin-bottom: 11px; }
+    .pick .pick-brand { font-size: 12px; color: rgba(255,255,255,.6); margin-bottom: 3px; }
+    .pick .pick-name  { font-size: 17px; font-weight: 700; letter-spacing: -.3px; margin-bottom: 9px; }
+    .pick .pick-price { font-size: 19px; font-weight: 800; letter-spacing: -.4px; }
+    .pick .pick-go {
+      display: block; margin-top: 15px; padding-top: 13px;
+      border-top: 1px solid rgba(255,255,255,.16);
+      font-size: 11.5px; font-weight: 700; color: rgba(255,255,255,.72);
+    }
+
+    /* ----- 맨 아래 브랜드가 흐르는 줄 ----- */
+    .ticker {
+      position: absolute; bottom: 0; left: 0; right: 0;
+      z-index: 2;
+      border-top: 1px solid rgba(255,255,255,.13);
+      padding: 15px 0;
+      overflow: hidden;
+      -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+              mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+    }
+    .ticker .track {
+      display: flex;
+      width: max-content;
+      animation: flow 34s linear infinite;
+    }
+    .ticker span {
+      padding: 0 26px;
+      font-size: 11.5px; font-weight: 600;
+      letter-spacing: 2.5px;
+      color: rgba(255,255,255,.42);
+      white-space: nowrap;
+    }
+    /* 같은 목록을 두 번 이어 붙여 두고 절반만큼 밀면 끊김 없이 반복됩니다. */
+    @keyframes flow { to { transform: translateX(-50%); } }
+
+    /* ----- 화면에 들어올 때 한 줄씩 올라오는 효과 ----- */
+    .rise { opacity: 0; animation: riseUp .9s cubic-bezier(.2,.7,.3,1) forwards; }
+    @keyframes riseUp { from { opacity: 0; transform: translateY(22px); } to { opacity: 1; transform: none; } }
+
+    /* 움직임을 불편해하는 분에게는 애니메이션을 끕니다. */
+    @media (prefers-reduced-motion: reduce) {
+      .rise { animation: none; opacity: 1; }
+      .ticker .track { animation: none; }
+    }
+
+    /* =========================================================
+       3. 빨간 브랜드 소개 구역
+       ========================================================= */
+    .brandsec {
+      position: relative;
+      color: #fff;
+      /* 아래쪽 여백을 넉넉히 둬서, 배경 글씨가 본문과 겹치지 않게 합니다 */
+      padding: clamp(74px, 9vw, 118px) 0 clamp(118px, 13vw, 190px);
+      overflow: hidden;
+      /* 납작한 빨강 대신 살짝 깊이가 있는 빨강 */
+      background:
+        radial-gradient(80% 70% at 88% 8%, rgba(255,120,90,.32), transparent 60%),
+        linear-gradient(118deg, #ef2f36 0%, #d81a21 46%, #ae1219 100%);
+    }
+    /* 아주 옅은 입자 질감 */
+    .brandsec::before {
+      content: '';
+      position: absolute; inset: 0;
+      opacity: .07;
+      mix-blend-mode: overlay;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+    /* 아래쪽에 크게 깔리는 테두리만 있는 글씨 (요즘 많이 쓰는 배경 장식) */
+    .brandsec .wordmark {
+      position: absolute;
+      left: 50%; bottom: -.22em;
+      transform: translateX(-50%);
+      font-size: clamp(96px, 19vw, 250px);
+      font-weight: 800;
+      letter-spacing: -.045em;
+      line-height: 1;
+      white-space: nowrap;
+      color: transparent;
+      -webkit-text-stroke: 1px rgba(255,255,255,.2);
+      pointer-events: none;
+      user-select: none;
+    }
+    .brandsec .inner { position: relative; z-index: 2; }
+
+    /* 위쪽 : 왼쪽 제목 + 오른쪽 설명 */
+    .brand-top {
+      display: flex;
+      gap: clamp(28px, 5vw, 80px);
+      align-items: flex-end;
+      padding-bottom: clamp(38px, 4.5vw, 58px);
+    }
+    .brand-top .left  { flex: 1; }
+    .brand-top .right { flex: 1; max-width: 480px; }
+
+    .brandsec .eyebrow { color: rgba(255,255,255,.8); }
+    .brandsec .eyebrow i { background: #fff; }
+
+    .brandsec h2 {
+      font-size: clamp(27px, 3.8vw, 44px);
+      font-weight: 800;
+      letter-spacing: -.035em;
+      line-height: 1.3;
+      word-break: keep-all;
+    }
+    .brandsec p {
+      font-size: clamp(13px, 1.25vw, 15px);
+      line-height: 1.95;
+      color: rgba(255,255,255,.86);
+      word-break: keep-all;
+    }
+    /* 제목 밑의 짧은 흰 줄 (다른 구역에서도 씁니다) */
+    .bar { width: 34px; height: 2px; background: rgba(255,255,255,.8); margin: 0 auto 22px; }
+
+    .more-link {
+      display: inline-block;
+      margin-top: 20px;
+      font-size: 12px; font-weight: 800;
+      letter-spacing: .5px;
+      color: #fff;
+      border-bottom: 2px solid rgba(255,255,255,.55);
+      padding-bottom: 4px;
+      transition: border-color .2s;
+    }
+    .more-link:hover { border-bottom-color: #fff; }
+
+    /* 아래쪽 : 번호가 붙은 강점 세 가지 */
+    .values {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0;
+      border-top: 1px solid rgba(255,255,255,.28);
+    }
+    .value {
+      padding: clamp(26px, 3vw, 38px) clamp(20px, 2.4vw, 34px) 6px;
+      border-left: 1px solid rgba(255,255,255,.22);
+    }
+    .value:first-child { border-left: none; padding-left: 0; }
+    .value .no {
+      display: block;
+      font-size: 12px; font-weight: 800;
+      letter-spacing: 2px;
+      color: rgba(255,255,255,.62);
+      margin-bottom: 14px;
+    }
+    .value h3 {
+      font-size: clamp(16px, 1.7vw, 19px);
+      font-weight: 800;
+      letter-spacing: -.03em;
       margin-bottom: 10px;
     }
-    .hero .thumb {
-      width: 84px; height: 84px;
-      border-radius: 8px;
-      background: var(--bg);
-      display: flex; align-items: center; justify-content: center;
-      font-size: 40px;
-      flex-shrink: 0;
-    }
-    .hero .crown {
-      display: inline-block;
-      color: var(--gold);
-      font-size: 10.5px; font-weight: 700;
-      letter-spacing: .2px;
-      margin-bottom: 8px;
-    }
-    .hero .brand { font-size: 12px; color: var(--muted); font-weight: 500; }
-    .hero .name  { font-size: 16px; font-weight: 700; letter-spacing: -.2px; margin: 3px 0 8px; }
-    .hero .price { font-size: 18px; font-weight: 700; color: var(--text); letter-spacing: -.2px; }
+    .value p { font-size: 13px; line-height: 1.85; color: rgba(255,255,255,.8); }
 
-    /* ----- 2~5위: 한 줄씩 간결하게 ----- */
-    .rows {
-      background: var(--card);
+    /* =========================================================
+       4. 공통 구역 제목 (어두운 배경용 / 밝은 배경용)
+       ========================================================= */
+    .sec { padding: clamp(70px, 8vw, 108px) 0; }
+    .sec-dark  { background: var(--dark); color: #fff; }
+    .sec-light { background: #fff; }
+    .sec-gray  { background: #f6f6f6; }
+
+    .sec-head { text-align: center; margin-bottom: clamp(34px, 4vw, 52px); }
+    .sec-head h2 {
+      font-size: clamp(27px, 3.8vw, 42px);
+      font-weight: 800;
+      letter-spacing: .5px;
+      margin-bottom: 16px;
+    }
+    .sec-dark .sec-head h2 { color: #9a9a9a; }
+    .sec-head .bar { background: currentColor; opacity: .35; }
+    .sec-head p {
+      font-size: clamp(12.5px, 1.2vw, 14.5px);
+      line-height: 1.9;
+      color: var(--muted);
+      word-break: keep-all;
+    }
+    .sec-dark .sec-head p { color: #a5a5a5; }
+
+    /* =========================================================
+       5. 실시간 핫 아이템 (사진 격자)
+       ========================================================= */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+    }
+    .cell {
+      position: relative;
+      aspect-ratio: 1 / 1.02;
+      overflow: hidden;
+      display: block;
+    }
+    .cell .ph { position: absolute; inset: 0; transition: transform .6s; }
+    .cell:hover .ph { transform: scale(1.07); }
+
+    /* 사진 위에 겹치는 설명. 평소엔 살짝 어둡고, 올리면 빨갛게 덮입니다. */
+    .cell .cover {
+      position: absolute; inset: 0;
+      background: linear-gradient(180deg, rgba(0,0,0,.05) 40%, rgba(0,0,0,.72) 100%);
+      display: flex; flex-direction: column; justify-content: flex-end;
+      padding: 18px;
+      color: #fff;
+      transition: background .3s;
+    }
+    .cell:hover .cover { background: rgba(232,35,42,.88); }
+    .cell .rank {
+      position: absolute; top: 14px; left: 16px;
+      font-size: 12px; font-weight: 800; letter-spacing: .5px;
+      color: #fff;
+    }
+    .cell .c-brand { font-size: 11.5px; opacity: .85; font-weight: 500; margin-bottom: 3px; }
+    .cell .c-name  { font-size: 14.5px; font-weight: 700; line-height: 1.35; word-break: keep-all; }
+    .cell .c-price { font-size: 13.5px; font-weight: 700; margin-top: 7px; }
+    .cell .c-price.ask { font-size: 11.5px; font-weight: 600; opacity: .85; }
+
+    .center-btn { text-align: center; margin-top: 34px; }
+
+    /* =========================================================
+       6. 카테고리 고르기 (아이콘 버튼)
+       ========================================================= */
+    .cats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+    .cat {
+      display: block;
       border: 1px solid var(--line);
-      border-radius: 10px;
+      background: #fff;
+      padding: 36px 28px;
+      text-align: center;
+      transition: border-color .25s, transform .25s;
+    }
+    .cat:hover { border-color: var(--red); transform: translateY(-4px); }
+    .cat .emoji { font-size: 34px; display: block; margin-bottom: 14px; }
+    .cat h3 { font-size: 18px; font-weight: 800; margin-bottom: 8px; }
+    .cat .tags { font-size: 12.5px; color: var(--muted); line-height: 1.8; word-break: keep-all; }
+    .cat .go {
+      display: inline-block; margin-top: 16px;
+      font-size: 11.5px; font-weight: 800; letter-spacing: 1px;
+      color: var(--red);
+    }
+
+    /* =========================================================
+       7. 추천 장비 세트 (패키지 카드)
+       ========================================================= */
+    .packs { display: grid; grid-template-columns: repeat(2, 1fr); gap: 22px; }
+    .pack {
+      background: #fff;
+      border: 1px solid var(--line);
+      display: flex; flex-direction: column;
+      transition: border-color .25s;
+    }
+    .pack:hover { border-color: var(--red); }
+    .pack .ph { height: 190px; }
+    .pack .label {
+      position: absolute; top: 0; left: 0;
+      background: var(--red); color: #fff;
+      font-size: 11.5px; font-weight: 800; letter-spacing: .5px;
+      padding: 7px 14px;
+    }
+    .pack .body { padding: 26px 26px 28px; flex: 1; display: flex; flex-direction: column; }
+    .pack h3 { font-size: 20px; font-weight: 800; margin-bottom: 8px; letter-spacing: -.3px; }
+    .pack .desc { font-size: 13px; color: var(--muted); line-height: 1.8; margin-bottom: 18px; word-break: keep-all; }
+    .pack ul { list-style: none; border-top: 1px solid var(--line); margin-bottom: 18px; }
+    .pack li {
+      display: flex; align-items: center; gap: 10px;
+      padding: 13px 2px;
+      border-bottom: 1px solid var(--line);
+      font-size: 13.5px;
+    }
+    .pack li .dot { width: 5px; height: 5px; background: var(--red); flex-shrink: 0; }
+    .pack li .p-brand { color: var(--muted); font-size: 12px; }
+    .pack li .p-name  { font-weight: 700; flex: 1; word-break: keep-all; }
+    .pack li .p-price { font-weight: 700; font-size: 13px; white-space: nowrap; }
+    .pack li .p-price.ask { font-size: 11.5px; font-weight: 600; color: var(--muted); }
+    .pack .foot { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .pack .sum { font-size: 12.5px; color: var(--muted); }
+    .pack .sum b { font-size: 17px; color: var(--ink); }
+
+    /* =========================================================
+       8. 시즌 웨어 / 브랜드 : 좌우 반반 사진 판
+       ========================================================= */
+    .split { display: grid; grid-template-columns: 1fr 1fr; }
+    .half {
+      position: relative;
+      min-height: 340px;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      text-align: center;
+      color: #fff;
+      padding: 40px 24px;
       overflow: hidden;
     }
-    /* 줄 사이 구분선은 '윗변'에 그립니다.
-       그래야 더보기로 뒤쪽 줄을 숨겨도 맨 아래 선이 겹쳐 보이지 않습니다. */
-    .row {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 13px 14px;
-      border-top: 1px solid var(--line);
+    .half .ph { position: absolute; inset: 0; transition: transform .7s; }
+    .half:hover .ph { transform: scale(1.05); }
+    .half .veil {
+      position: absolute; inset: 0;
+      background: rgba(20,22,24,.5);
+      transition: background .35s;
     }
-    .row:first-child { border-top: none; }
+    .half:hover .veil { background: rgba(232,35,42,.72); }
+    .half .txt { position: relative; z-index: 2; }
+    .half h3 {
+      font-size: clamp(26px, 3.4vw, 40px);
+      font-weight: 800; letter-spacing: 1px;
+      margin-bottom: 12px;
+      text-shadow: 0 2px 16px rgba(0,0,0,.3);
+    }
+    .half p { font-size: 13px; line-height: 1.9; opacity: .92; max-width: 380px; word-break: keep-all; }
 
-    /* 더보기로 접혀 있는 줄 */
-    .row.hid { display: none; }
-
-    .row .num {
-      width: 22px;
-      font-size: 15px;
-      font-weight: 700;
-      color: var(--muted);
-      text-align: center;
-      flex-shrink: 0;
-    }
-    .row .num.s2 { color: var(--silver); }
-    .row .num.s3 { color: var(--bronze); }
-
-    .row .thumb {
-      width: 44px; height: 44px;
-      border-radius: 9px;
-      background: var(--bg);
-      display: flex; align-items: center; justify-content: center;
-      font-size: 21px;
-      flex-shrink: 0;
-    }
-    .row .info  { flex: 1; min-width: 0; }
-    .row .brand { font-size: 11px; color: var(--muted); font-weight: 500; }
-    .row .name  {
-      font-size: 14px; font-weight: 700; letter-spacing: -.1px;
-      /* 이름이 길면 잘라내고 ... 표시 */
-      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-    }
-    .row .price {
-      font-size: 14px; font-weight: 700;
-      color: var(--text);
-      flex-shrink: 0;
-      letter-spacing: -.2px;
-    }
-
-    /* 아직 가격을 확인하지 않은 상품 */
-    .price.ask {
-      font-size: 11.5px;
-      font-weight: 600;
-      color: var(--muted);
-    }
-    .hero .price.ask { font-size: 13px; }
-
-    /* ----- 더보기 버튼 ----- */
-    .more {
+    /* =========================================================
+       9. 아래 빨간 띠 + 푸터
+       ========================================================= */
+    .cta-bar {
       display: block;
-      width: 100%;
-      margin-top: 8px;
-      padding: 12px;
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      background: var(--card);
-      color: var(--text);
-      font-family: inherit;
-      font-size: 13px;
-      font-weight: 600;
-      letter-spacing: -.1px;
-      cursor: pointer;
+      background: var(--red);
+      color: #fff;
+      text-align: center;
+      padding: 26px 20px;
+      font-size: 14.5px; font-weight: 800;
+      letter-spacing: .5px;
+      transition: background .2s;
     }
-    .more:active { background: var(--bg); }
+    .cta-bar:hover { background: var(--red-dark); }
 
-    /* ----- 가격 안내 문구 ----- */
-    .notice {
-      padding: 0 20px 26px;
+    footer {
+      background: var(--darker);
+      color: #7d7d7d;
+      text-align: center;
+      padding: 44px 20px 40px;
       font-size: 11.5px;
-      line-height: 1.6;
-      color: var(--muted);
+      line-height: 1.95;
+      position: relative;
     }
+    footer .f-logo { color: #cfcfcf; font-size: 15px; font-weight: 800; letter-spacing: 1px; margin-bottom: 14px; }
+    footer .f-notice { max-width: 720px; margin: 0 auto; word-break: keep-all; }
+    footer .f-copy { margin-top: 16px; opacity: .7; letter-spacing: .3px; }
+    .top-btn {
+      position: absolute; right: clamp(20px, 4vw, 46px); bottom: 34px;
+      width: 34px; height: 34px;
+      border: 1px solid #4a4a4a;
+      color: #9a9a9a;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 13px;
+      transition: background .2s, color .2s;
+    }
+    .top-btn:hover { background: #4a4a4a; color: #fff; }
 
-    /* ----- 하단 탭바 ----- */
-    nav {
-      position: fixed; bottom: 0;
-      width: 100%; max-width: 480px;
-      display: flex;
-      background: var(--card);
-      border-top: 1px solid var(--line);
-      padding: 10px 0 14px;
+    /* =========================================================
+       10. 스크롤하면 스르륵 나타나는 효과
+       ========================================================= */
+    .up { opacity: 0; transform: translateY(26px); transition: opacity .7s, transform .7s; }
+    .up.shown { opacity: 1; transform: none; }
+
+    /* =========================================================
+       11. 화면이 좁아질 때 (태블릿 / 휴대폰)
+       ========================================================= */
+    /* 글과 카드가 나란히 있기 좁아지면 위아래로 쌓습니다 */
+    @media (max-width: 1020px) {
+      .hero-in { flex-direction: column; align-items: flex-start; }
+      .hero-txt { max-width: 100%; }
+      .pick { width: 100%; max-width: 420px; display: flex; gap: 14px; }
+      .pick .pick-ph { width: 116px; height: auto; flex-shrink: 0; align-self: stretch; }
+      .pick .pick-body { padding: 2px 4px; }
     }
-    nav div { flex: 1; text-align: center; font-size: 10.5px; color: var(--muted); font-weight: 500; }
-    nav div.on { color: var(--text); font-weight: 700; }
-    nav .icon { font-size: 19px; display: block; margin-bottom: 3px; }
+    @media (max-width: 900px) {
+      .brand-top { flex-direction: column; align-items: flex-start; gap: 22px; }
+      .brand-top .right { max-width: 100%; }
+      .values { grid-template-columns: 1fr; }
+      .value { border-left: none; border-top: 1px solid rgba(255,255,255,.22); padding-left: 0; padding-right: 0; }
+      .value:first-child { border-top: none; }
+      .grid  { grid-template-columns: repeat(2, 1fr); }
+      .cats  { grid-template-columns: 1fr; gap: 14px; }
+      .packs { grid-template-columns: 1fr; }
+      .split { grid-template-columns: 1fr; }
+      .head-link { display: none; }
+    }
+    @media (max-width: 520px) {
+      .hero { padding: 108px 0 84px; }
+      .hero-btns { width: 100%; }
+      .hero-btns .btn { width: 100%; justify-content: center; }
+      .stats { gap: 18px; margin-top: 30px; padding-top: 20px; }
+      .stats b { font-size: 18px; }
+      .cell .c-name { font-size: 13px; }
+    }
   </style>
 </head>
 
 <body>
 
-  <header>
-    <div class="brand">🦅 알바트로스</div>
-    <div class="month">2026년 8월</div>
-    <h1>이달의 골프 핫템</h1>
+  <!-- ===== 상단 고정 헤더 ===== -->
+  <header id="head">
+    <a href="#top" class="logo"><b>ALBA</b><span>tross</span></a>
+    <div class="head-right">
+      <a class="head-link" href="list.html">이달의 핫템 &nbsp;↗</a>
+      <button class="burger" id="burger" onclick="메뉴열기()" aria-label="메뉴">
+        <i></i><i></i><i></i>
+      </button>
+    </div>
   </header>
 
-  <div class="tabs" id="tabs"></div>
-
-  <!-- 카테고리 구역들이 자동으로 채워질 빈 상자 -->
-  <div id="board"></div>
-
-  <p class="notice">
-    ※ 가격이 적힌 상품은 2026년 8월 11일 쿠팡 판매가 기준입니다.
-    판매가는 수시로 바뀌므로 실제 구매 금액은 상품을 눌러 확인해 주세요.<br>
-    ※ '쿠팡에서 확인' 으로 표시된 상품은 아직 가격을 확인하지 않았습니다.<br>
-    ※ 순위는 실제 판매량 집계가 아닌 예시입니다.
-  </p>
-
-  <nav>
-    <div class="on"><span class="icon">🔥</span>핫템</div>
-    <div><span class="icon">🔍</span>검색</div>
-    <div><span class="icon">❤️</span>찜</div>
-    <div><span class="icon">👤</span>내정보</div>
+  <!-- ===== 햄버거를 누르면 나오는 전체 메뉴 ===== -->
+  <nav class="menu" id="menu">
+    <a href="#choose" onclick="메뉴닫기()">품목별 큐레이션</a>
+    <a href="#hot"    onclick="메뉴닫기()">실시간 핫 아이템</a>
+    <a href="#packs"  onclick="메뉴닫기()">추천 장비 세트</a>
+    <a href="#season" onclick="메뉴닫기()">시즌 골프웨어</a>
+    <a href="list.html">전체 랭킹 보기</a>
+    <div class="m-sub">파(Par)를 넘어 상상 그 이상의 스코어로</div>
   </nav>
+
+  <!-- ===== 1. 히어로 (배너) ===== -->
+  <section class="hero" id="top">
+    <div class="hero-in inner">
+
+      <!-- 왼쪽 : 글 -->
+      <div class="hero-txt">
+        <div class="eyebrow rise" style="animation-delay:.05s"><i></i>2026 AUGUST · EDITOR'S PICK</div>
+
+        <h1 class="rise" style="animation-delay:.15s">
+          필드 위에서<br>가장 <em>빛나는</em> 순간
+        </h1>
+
+        <p class="lead rise" style="animation-delay:.25s">
+          수많은 후기와 검증된 퍼포먼스.<br>
+          당신의 스코어를 바꿀 단 하나의 아이템만 골라 두었습니다.
+        </p>
+
+        <div class="hero-btns rise" style="animation-delay:.35s">
+          <a class="btn btn-red"   href="#hot">이달의 베스트 보기 &nbsp;→</a>
+          <a class="btn btn-ghost" href="#choose">맞춤 장비 찾기</a>
+        </div>
+
+        <div class="stats rise" style="animation-delay:.45s">
+          <div><b>104</b>큐레이션 상품</div>
+          <div><b>28</b>취급 브랜드</div>
+          <div><b>매월</b>순위 업데이트</div>
+        </div>
+      </div>
+
+      <!-- 오른쪽 : 이달의 1위 카드 (자바스크립트가 채웁니다) -->
+      <a class="pick rise" id="pick" style="animation-delay:.55s"
+         target="_blank" rel="noopener noreferrer"></a>
+
+    </div>
+
+    <!-- 맨 아래 : 브랜드가 흐르는 줄 -->
+    <div class="ticker">
+      <div class="track" id="track"></div>
+    </div>
+  </section>
+
+  <!-- ===== 2. 빨간 브랜드 소개 ===== -->
+  <section class="brandsec" id="brand">
+    <div class="wordmark" aria-hidden="true">ALBATROSS</div>
+
+    <div class="inner up">
+      <div class="brand-top">
+        <div class="left">
+          <div class="eyebrow"><i></i>WHY ALBATROSS</div>
+          <h2>고민하는 시간은 줄이고,<br>스윙에만 집중하세요</h2>
+        </div>
+        <div class="right">
+          <p>
+            파(Par)를 넘어 상상 그 이상의 스코어로, 당신의 필드 위 완벽한 비행.
+            알바트로스는 수백 개의 골프 장비 중 <b>실제로 살 만한 것</b>만 골라 보여드립니다.
+          </p>
+          <a class="more-link" href="list.html">전체 랭킹 보기 &nbsp;→</a>
+        </div>
+      </div>
+
+      <div class="values">
+        <div class="value">
+          <span class="no">01</span>
+          <h3>엄선된 큐레이션</h3>
+          <p>카테고리마다 순위를 매겨, 살 만한 상품만 위로 올립니다.</p>
+        </div>
+        <div class="value">
+          <span class="no">02</span>
+          <h3>확인된 가격</h3>
+          <p>직접 확인한 판매가만 숫자로 적습니다. 확인 전이면 확인 전이라고 적습니다.</p>
+        </div>
+        <div class="value">
+          <span class="no">03</span>
+          <h3>바로 구매까지</h3>
+          <p>마음에 드는 상품을 누르면 판매처로 곧장 이동합니다.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 3. 품목 고르기 (원하는 카테고리로 바로 이동) ===== -->
+  <section class="sec sec-light" id="choose">
+    <div class="inner">
+      <div class="sec-head up">
+        <h2>CATEGORY</h2>
+        <div class="bar"></div>
+        <p>필요한 장비만 콕 집어 스마트하게. 원하시는 카테고리를 선택해 주세요.</p>
+      </div>
+
+      <div class="cats up">
+        <a class="cat" href="list.html?cat=골프채">
+          <span class="emoji">🏌️</span>
+          <h3>골프 클럽</h3>
+          <div class="tags">드라이버 · 아이언 세트<br>퍼터 · 웨지</div>
+          <span class="go">VIEW →</span>
+        </a>
+        <a class="cat" href="list.html?cat=남성의류">
+          <span class="emoji">👔</span>
+          <h3>골프웨어</h3>
+          <div class="tags">기능성 티셔츠 · 바람막이/자켓<br>팬츠 · 스커트</div>
+          <span class="go">VIEW →</span>
+        </a>
+        <a class="cat" href="list.html?cat=골프공">
+          <span class="emoji">⛳</span>
+          <h3>골프 용품</h3>
+          <div class="tags">골프공 · 장갑 · 모자<br>거리측정기 · 골프백</div>
+          <span class="go">VIEW →</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 4. 실시간 핫 아이템 ===== -->
+  <section class="sec sec-dark" id="hot">
+    <div class="inner">
+      <div class="sec-head up">
+        <h2>HOT ITEMS</h2>
+        <div class="bar"></div>
+        <p>
+          지금 골퍼들이 가장 많이 장바구니에 담은 화제의 장비.<br>
+          클릭하면 바로 판매처로 이동합니다.
+        </p>
+      </div>
+
+      <!-- 아래 상자는 자바스크립트가 자동으로 채웁니다 -->
+      <div class="grid up" id="hotgrid"></div>
+
+      <div class="center-btn up">
+        <a class="btn btn-red" href="list.html">전체 랭킹 보러가기 &nbsp;→</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 5. 추천 장비 세트 ===== -->
+  <section class="sec sec-gray" id="packs">
+    <div class="inner">
+      <div class="sec-head up">
+        <h2>PACKAGE</h2>
+        <div class="bar"></div>
+        <p>고민은 타수만 늘릴 뿐, 실패 없는 완벽한 패키지.</p>
+      </div>
+
+      <!-- 아래 상자는 자바스크립트가 자동으로 채웁니다 -->
+      <div class="packs up" id="packbox"></div>
+    </div>
+  </section>
+
+  <!-- ===== 6. 시즌 웨어 / 브랜드 (좌우 반반) ===== -->
+  <section class="split" id="season">
+    <a class="half" href="list.html?cat=남성의류">
+      <div class="ph" style="--photo:url('images/season-1.jpg')"></div>
+      <div class="veil"></div>
+      <div class="txt">
+        <h3>SEASON WEAR</h3>
+        <p>계절을 앞서가는 필드 스타일링. 변화무쌍한 날씨와 필드 위 체온을 지켜줄
+           기능성 바람막이와 통기성을 극대화한 쿨링 팬츠.</p>
+      </div>
+    </a>
+    <a class="half" href="list.html?cat=여성의류">
+      <div class="ph" style="--photo:url('images/season-2.jpg')"></div>
+      <div class="veil"></div>
+      <div class="txt">
+        <h3>WOMEN'S</h3>
+        <p>스타일과 스윙의 편안함을 모두 잡은 이달의 베스트 골프웨어 큐레이션.</p>
+      </div>
+    </a>
+  </section>
+
+  <!-- ===== 7. 아래 빨간 띠 ===== -->
+  <a class="cta-bar" href="list.html">맞춤 장비 찾기 &nbsp;→</a>
+
+  <!-- ===== 8. 푸터 ===== -->
+  <footer>
+    <div class="f-logo">ALBATROSS</div>
+    <div class="f-notice">
+      ※ 본 사이트는 상품을 직접 판매하지 않으며, 판매처로 연결하는 큐레이션 서비스입니다.<br>
+      ※ 표시된 가격은 2026년 8월 11일 기준이며 실제 판매가는 판매처에서 확인해 주세요.
+      순위는 실제 판매량 집계가 아닌 예시입니다.<br>
+      ※ 제휴 마케팅 참여 시 이 사이트는 판매처로부터 일정액의 수수료를 받을 수 있습니다.
+    </div>
+    <div class="f-copy">COPYRIGHT © 2026 ALBATROSS. ALL RIGHTS RESERVED.</div>
+    <a class="top-btn" href="#top" aria-label="맨 위로">︿</a>
+  </footer>
 
 
   <script>
-    /* ========== 내용과 동작 담당 (JavaScript) ========== */
+    /* =========================================================
+       내용과 동작 담당 (JavaScript)
+       ========================================================= */
 
-    /* 카테고리별 상품 목록입니다.
-       매달 순위가 바뀌면 여기만 고치면 됩니다.
-       items 안의 순서가 곧 순위입니다. 위에 있을수록 높은 순위예요.
-       화면에는 5위까지만 보이고, 나머지는 '더보기' 를 눌러야 나옵니다.
+    /* --- 첫 화면에 보여줄 인기 상품 8개 ---
+       list.html 의 목록에서 가격이 확인된 상품만 뽑아왔습니다.
+       상품을 바꾸고 싶으면 이 목록만 고치면 됩니다.
+       price 가 null 이면 화면에 '가격 확인' 이라고 나옵니다. */
+    const 핫아이템 = [
+      { img: 'club-1.jpg',  brand: '테일러메이드',   name: 'Qi10 드라이버',       price: 399800 },
+      { img: 'ball-1.jpg',  brand: '타이틀리스트',   name: '프로 V1 (12구)',      price: 68750  },
+      { img: 'men-1.jpg',   brand: '제이린드버그',   name: '투어 테크 폴로 반팔', price: 108000 },
+      { img: 'glove-1.jpg', brand: '풋조이',         name: '위어솦 장갑',         price: 23650  },
+      { img: 'club-2.jpg',  brand: '캘러웨이',       name: '패러다임 Ai 스모크',  price: 358000 },
+      { img: 'men-4.jpg',   brand: '타이틀리스트',   name: '남성 골프 바람막이',  price: 210000 },
+      { img: 'women-1.jpg', brand: '잭니클라우스',   name: '여성 골프 스커트',    price: 56430  },
+      { img: 'ball-2.jpg',  brand: '테일러메이드',   name: 'TP5 (12구)',          price: 51400  },
+    ];
 
-       img   = images 폴더에 넣을 사진 파일 이름입니다.
-               그 이름으로 사진을 저장하면 자동으로 나타나고,
-               파일이 없으면 옆의 emoji 가 대신 보입니다.
-
-       price = 쿠팡에서 확인한 실제 판매가입니다.
-               null 이면 아직 확인 전이라는 뜻이고,
-               화면에는 가격 대신 '쿠팡에서 확인' 이 표시됩니다. */
-    const cats = [
+    /* --- 추천 장비 세트 --- */
+    const 패키지 = [
       {
-        name: '골프채', ico: '🏌️',
+        label: 'FOR BEGINNER',
+        title: '비거리 폭발 패키지',
+        desc: '초·중급자를 위한 고탄도 드라이버와 관용성 좋은 아이언 조합. 어렵게 치지 않아도 거리가 나오는 구성입니다.',
+        img: 'pack-1.jpg',
         items: [
-          { img: 'club-1.jpg',  emoji: '🏌️', brand: '테일러메이드', name: 'Qi10 드라이버',         price: 399800 },
-          { img: 'club-2.jpg',  emoji: '🏌️', brand: '캘러웨이',     name: '패러다임 Ai 스모크',    price: 358000 },
-          { img: 'club-3.jpg',  emoji: '🏌️', brand: '핑',           name: 'G430 MAX 10K',          price: 860000 },
-          { img: 'club-4.jpg',  emoji: '🏌️', brand: '타이틀리스트', name: 'TSR3 드라이버',         price: 1009000 },
-          { img: 'club-5.jpg',  emoji: '🏌️', brand: '코브라',       name: '다크스피드 LS',         price: 473000 },
-          { img: 'club-6.jpg',  emoji: '🏌️', brand: '타이틀리스트', name: 'GT2 드라이버',          price: null },
-          { img: 'club-7.jpg',  emoji: '🏌️', brand: '테일러메이드', name: '스텔스2 드라이버',      price: null },
-          { img: 'club-8.jpg',  emoji: '🏌️', brand: '캘러웨이',     name: '로그 ST 맥스 드라이버', price: null },
-          { img: 'club-9.jpg',  emoji: '🏌️', brand: '미즈노',       name: 'ST-Z 230 드라이버',     price: null },
-          { img: 'club-10.jpg', emoji: '🏌️', brand: '스릭슨',       name: 'ZX5 MkII 드라이버',     price: null },
-          { img: 'club-11.jpg', emoji: '🏌️', brand: '젝시오',       name: '13 드라이버',           price: null },
-          { img: 'club-12.jpg', emoji: '🏌️', brand: '혼마',         name: '베레스 09 드라이버',    price: null },
-          { img: 'club-13.jpg', emoji: '⛳', brand: '타이틀리스트', name: 'T100 아이언',           price: null },
-          { img: 'club-14.jpg', emoji: '⛳', brand: '캘러웨이',     name: '에이펙스 아이언',       price: null },
-          { img: 'club-15.jpg', emoji: '⛳', brand: '핑',           name: 'G430 아이언',           price: null },
-          { img: 'club-16.jpg', emoji: '🥍', brand: '오디세이',     name: '화이트 핫 OG 퍼터',     price: null },
-          { img: 'club-17.jpg', emoji: '🪓', brand: '타이틀리스트', name: '보키 SM10 웨지',        price: null },
-          { img: 'club-18.jpg', emoji: '🪓', brand: '클리브랜드',   name: 'RTX6 지프코어 웨지',    price: null },
+          { brand: '테일러메이드', name: 'Qi10 드라이버', price: 399800 },
+          { brand: '핑',           name: 'G430 아이언',   price: null   },
         ]
       },
       {
-        name: '남성의류', ico: '👔',
+        label: 'FOR SINGLE',
+        title: '싱글 달성 시그니처 세트',
+        desc: '스코어는 결국 그린 주변에서 갈립니다. 정교한 퍼팅감과 스핀을 잡아 줄 프리미엄 숏게임 구성.',
+        img: 'pack-2.jpg',
         items: [
-          { img: 'men-1.jpg',  emoji: '👕', brand: '제이린드버그', name: '투어 테크 폴로 반팔',   price: 108000 },
-          { img: 'men-2.jpg',  emoji: '👖', brand: '타이틀리스트', name: '스트레치 골프 팬츠',    price: 217800 },
-          { img: 'men-3.jpg',  emoji: '👕', brand: '말본골프',     name: '시그니처 반팔 티',      price: 137900 },
-          { img: 'men-4.jpg',  emoji: '🧥', brand: '타이틀리스트', name: '남성 골프 바람막이',    price: 210000 },
-          { img: 'men-5.jpg',  emoji: '🦺', brand: '풋조이',       name: '하이브리드 베스트',     price: 205000 },
-          { img: 'men-6.jpg',  emoji: '👕', brand: '나이키골프',   name: '남성 드라이핏 폴로',    price: null },
-          { img: 'men-7.jpg',  emoji: '👖', brand: '아디다스골프', name: '남성 골프 팬츠',        price: null },
-          { img: 'men-8.jpg',  emoji: '👕', brand: '언더아머',     name: '남성 골프 폴로',        price: null },
-          { img: 'men-9.jpg',  emoji: '👕', brand: '데상트골프',   name: '남성 반팔 폴로',        price: null },
-          { img: 'men-10.jpg', emoji: '👕', brand: '잭니클라우스', name: '남성 반팔 티셔츠',      price: null },
-          { img: 'men-11.jpg', emoji: '👖', brand: '와이드앵글',   name: '남성 골프 팬츠',        price: null },
-          { img: 'men-12.jpg', emoji: '👕', brand: '까스텔바작',   name: '남성 반팔 티셔츠',      price: null },
-          { img: 'men-13.jpg', emoji: '👕', brand: '르꼬끄골프',   name: '남성 반팔 폴로',        price: null },
-          { img: 'men-14.jpg', emoji: '👕', brand: '핑',           name: '남성 골프 반팔 티셔츠', price: null },
-          { img: 'men-15.jpg', emoji: '👕', brand: '테일러메이드', name: '남성 골프 반팔 티셔츠', price: null },
-          { img: 'men-16.jpg', emoji: '👖', brand: '캘러웨이',     name: '남성 골프 바지',        price: null },
-          { img: 'men-17.jpg', emoji: '👟', brand: '풋조이',       name: '남성 골프화',           price: null },
-          { img: 'men-18.jpg', emoji: '👟', brand: '아디다스골프', name: '남성 골프화',           price: null },
-        ]
-      },
-      {
-        name: '여성의류', ico: '👗',
-        items: [
-          { img: 'women-1.jpg',  emoji: '👗', brand: '잭니클라우스',   name: '여성 골프 스커트',      price: 56430 },
-          { img: 'women-2.jpg',  emoji: '👚', brand: '마스터바니',     name: '슬리브리스 니트',       price: 177200 },
-          { img: 'women-3.jpg',  emoji: '👗', brand: '와이드앵글',     name: '여성 골프 원피스',      price: 66300 },
-          { img: 'women-4.jpg',  emoji: '🧥', brand: '세인트앤드류스', name: '니트 가디건',           price: 534000 },
-          { img: 'women-5.jpg',  emoji: '👚', brand: '나이키골프',     name: '여성 반팔 티셔츠',      price: 59800 },
-          { img: 'women-6.jpg',  emoji: '👗', brand: '아디다스골프',   name: '여성 골프 스커트',      price: null },
-          { img: 'women-7.jpg',  emoji: '👚', brand: '언더아머',       name: '여성 골프 폴로',        price: null },
-          { img: 'women-8.jpg',  emoji: '👚', brand: '데상트골프',     name: '여성 반팔 티셔츠',      price: null },
-          { img: 'women-9.jpg',  emoji: '👗', brand: '까스텔바작',     name: '여성 골프 원피스',      price: null },
-          { img: 'women-10.jpg', emoji: '👚', brand: '르꼬끄골프',     name: '여성 골프 티셔츠',      price: null },
-          { img: 'women-11.jpg', emoji: '👗', brand: '핑',             name: '여성 골프 스커트',      price: null },
-          { img: 'women-12.jpg', emoji: '👚', brand: '테일러메이드',   name: '여성 골프 반팔 티셔츠', price: null },
-          { img: 'women-13.jpg', emoji: '👗', brand: '캘러웨이',       name: '여성 골프 스커트',      price: null },
-          { img: 'women-14.jpg', emoji: '👖', brand: '잭니클라우스',   name: '여성 골프 팬츠',        price: null },
-          { img: 'women-15.jpg', emoji: '🧥', brand: '와이드앵글',     name: '여성 바람막이',         price: null },
-          { img: 'women-16.jpg', emoji: '👚', brand: '볼빅',           name: '여성 골프 티셔츠',      price: null },
-          { img: 'women-17.jpg', emoji: '🧢', brand: '타이틀리스트',   name: '여성 골프 모자',        price: null },
-          { img: 'women-18.jpg', emoji: '👟', brand: '풋조이',         name: '여성 골프화',           price: null },
-        ]
-      },
-      {
-        name: '장갑', ico: '🧤',
-        items: [
-          { img: 'glove-1.jpg',  emoji: '🧤', brand: '풋조이',       name: '위어솦 장갑',      price: 23650 },
-          { img: 'glove-2.jpg',  emoji: '🧤', brand: '타이틀리스트', name: '프로페셔널 장갑',  price: 22000 },
-          { img: 'glove-3.jpg',  emoji: '🧤', brand: '캘러웨이',     name: '다우코어 투어',    price: 16500 },
-          { img: 'glove-4.jpg',  emoji: '🧤', brand: '미즈노',       name: '엘리트 양피 장갑', price: 9900 },
-          { img: 'glove-5.jpg',  emoji: '🧤', brand: '젝시오',       name: '프리미엄 실리콘',  price: 19880 },
-          { img: 'glove-6.jpg',  emoji: '🧤', brand: '풋조이',       name: '스타솦 장갑',      price: null },
-          { img: 'glove-7.jpg',  emoji: '🧤', brand: '나이키골프',   name: '남성 골프장갑',    price: null },
-          { img: 'glove-8.jpg',  emoji: '🧤', brand: '아디다스골프', name: '골프장갑',         price: null },
-          { img: 'glove-9.jpg',  emoji: '🧤', brand: '핑',           name: '남성 골프장갑',    price: null },
-          { img: 'glove-10.jpg', emoji: '🧤', brand: '볼빅',         name: '골프장갑',         price: null },
-          { img: 'glove-11.jpg', emoji: '🧤', brand: '브리지스톤',   name: '골프장갑',         price: null },
-          { img: 'glove-12.jpg', emoji: '🧤', brand: '스릭슨',       name: '올웨더 장갑',      price: null },
-          { img: 'glove-13.jpg', emoji: '🧤', brand: '테일러메이드', name: '골프장갑',         price: null },
-          { img: 'glove-14.jpg', emoji: '🧤', brand: '캘러웨이',     name: '웨더 스판 장갑',   price: null },
-          { img: 'glove-15.jpg', emoji: '🧤', brand: '혼마',         name: '골프장갑',         price: null },
-          { img: 'glove-16.jpg', emoji: '🧤', brand: '던롭',         name: '골프장갑',         price: null },
-          { img: 'glove-17.jpg', emoji: '🧤', brand: '르꼬끄골프',   name: '골프장갑',         price: null },
-          { img: 'glove-18.jpg', emoji: '🧤', brand: '마루망',       name: '골프장갑',         price: null },
-        ]
-      },
-      {
-        name: '골프공', ico: '⛳',
-        items: [
-          { img: 'ball-1.jpg',  emoji: '⛳', brand: '타이틀리스트', name: '프로 V1 (12구)',           price: 68750 },
-          { img: 'ball-2.jpg',  emoji: '⛳', brand: '테일러메이드', name: 'TP5 (12구)',               price: 51400 },
-          { img: 'ball-3.jpg',  emoji: '⛳', brand: '캘러웨이',     name: '크롬 소프트 (12구)',       price: 52000 },
-          { img: 'ball-4.jpg',  emoji: '⛳', brand: '브리지스톤',   name: '투어 B XS (12구)',         price: 55000 },
-          { img: 'ball-5.jpg',  emoji: '⛳', brand: '스릭슨',       name: 'Z-STAR XV (12구)',         price: 43030 },
-          { img: 'ball-6.jpg',  emoji: '⛳', brand: '타이틀리스트', name: '프로 V1x (12구)',          price: null },
-          { img: 'ball-7.jpg',  emoji: '⛳', brand: '타이틀리스트', name: 'AVX (12구)',               price: null },
-          { img: 'ball-8.jpg',  emoji: '⛳', brand: '캘러웨이',     name: '슈퍼소프트 (12구)',        price: null },
-          { img: 'ball-9.jpg',  emoji: '⛳', brand: '테일러메이드', name: '투어 리스폰스 (12구)',     price: null },
-          { img: 'ball-10.jpg', emoji: '⛳', brand: '스릭슨',       name: '소프트 필 (12구)',         price: null },
-          { img: 'ball-11.jpg', emoji: '⛳', brand: '브리지스톤',   name: 'e6 (12구)',                price: null },
-          { img: 'ball-12.jpg', emoji: '⛳', brand: '볼빅',         name: '비비드 (12구)',            price: null },
-          { img: 'ball-13.jpg', emoji: '⛳', brand: '젝시오',       name: '리바운드 드라이브 (12구)', price: null },
-          { img: 'ball-14.jpg', emoji: '⛳', brand: '혼마',         name: 'D1 (12구)',                price: null },
-          { img: 'ball-15.jpg', emoji: '⛳', brand: '던롭',         name: 'DDH 골프공 (12구)',        price: null },
-          { img: 'ball-16.jpg', emoji: '⛳', brand: '핑',           name: '골프공 (12구)',            price: null },
-          { img: 'ball-17.jpg', emoji: '⛳', brand: '미즈노',       name: 'RB 골프공 (12구)',         price: null },
-          { img: 'ball-18.jpg', emoji: '⛳', brand: '캘러웨이',     name: '워버드 (12구)',            price: null },
+          { brand: '오디세이',     name: '화이트 핫 OG 퍼터', price: null },
+          { brand: '타이틀리스트', name: '보키 SM10 웨지',    price: null },
         ]
       },
     ];
 
-
-    /* 사진 칸을 만드는 기능입니다.
-       이모지를 깔아두고 그 위에 사진을 덮습니다.
-       사진 파일이 없으면 onerror 가 작동해서 사진만 사라지고 이모지가 남습니다. */
     /* 상품을 눌렀을 때 이동할 주소를 만듭니다.
        기본은 '브랜드 + 제품명' 으로 검색한 쿠팡 검색 결과 페이지입니다.
-
-       나중에 쿠팡 파트너스에 승인되면, 위 목록의 상품에
-       link: 'https://...'  한 줄만 추가하면 그 주소가 대신 쓰입니다. */
+       나중에 쿠팡 파트너스에 승인되면 link: '주소' 한 줄만 추가하면 됩니다. */
     function 링크(it) {
       if (it.link) return it.link;
-      const 검색어 = encodeURIComponent(`${it.brand} ${it.name}`);
-      return `https://www.coupang.com/np/search?q=${검색어}`;
+      return 'https://www.coupang.com/np/search?q=' + encodeURIComponent(it.brand + ' ' + it.name);
     }
 
-    /* 가격 칸을 만듭니다.
-       아직 확인 안 한 상품(price 가 null)은 숫자 대신 안내 문구를 보여줍니다.
-       없는 가격을 지어내지 않기 위한 장치입니다. */
-    function 가격칸(it) {
-      return it.price
-        ? `<div class="price">${it.price.toLocaleString()}원</div>`
-        : `<div class="price ask">쿠팡에서 확인</div>`;
+    /* 가격 글자를 만듭니다. 아직 확인 안 한 상품은 숫자 대신 안내 문구가 나옵니다. */
+    function 가격글자(price) {
+      return price ? price.toLocaleString() + '원' : '가격 확인';
     }
 
-    function thumb(it) {
-      const 사진 = it.img
-        ? `<img src="images/${it.img}" alt="${it.name}" onerror="this.remove()">`
-        : '';
-      return `<div class="thumb">${it.emoji}${사진}</div>`;
-    }
+    /* --- 배너 오른쪽 '이달의 1위' 카드 ---
+       위 핫아이템 목록의 맨 첫 번째 상품을 그대로 씁니다.
+       1위를 바꾸고 싶으면 핫아이템 목록의 순서만 바꾸면 됩니다. */
+    const 일위 = 핫아이템[0];
+    const 카드 = document.getElementById('pick');
+    카드.href = 링크(일위);
+    카드.innerHTML = `
+      <div class="pick-ph ph" style="--photo:url('images/${일위.img}')">
+        <span class="pick-rank">NO.1</span>
+      </div>
+      <div class="pick-body">
+        <div class="pick-label">이달의 1위</div>
+        <div class="pick-brand">${일위.brand}</div>
+        <div class="pick-name">${일위.name}</div>
+        <div class="pick-price">${가격글자(일위.price)}</div>
+        <span class="pick-go">최저가 보러가기 →</span>
+      </div>`;
 
-    /* --- 카테고리 버튼 만들기 --- */
-    /* '전체' + 카테고리 이름들을 버튼으로 자동 생성합니다. */
-    const 버튼목록 = ['전체', ...cats.map(c => c.name)];
-    document.getElementById('tabs').innerHTML = 버튼목록.map((이름, i) =>
-      `<button class="tab ${i === 0 ? 'on' : ''}" onclick="show('${이름}', this)">${이름}</button>`
-    ).join('');
+    /* --- 배너 맨 아래 흐르는 브랜드 줄 ---
+       같은 목록을 두 번 이어 붙입니다.
+       한 바퀴(절반) 밀린 순간과 처음 모습이 똑같아서 끊김 없이 이어져 보입니다. */
+    const 브랜드들 = ['TITLEIST', 'CALLAWAY', 'TAYLORMADE', 'PING', 'FOOTJOY',
+                     'SRIXON', 'MIZUNO', 'BRIDGESTONE', 'ODYSSEY', 'XXIO',
+                     'HONMA', 'CLEVELAND', 'COBRA', 'VOLVIK'];
+    const 한줄 = 브랜드들.map(function (b) { return '<span>' + b + '</span>'; }).join('');
+    document.getElementById('track').innerHTML = 한줄 + 한줄;
 
-
-    /* --- 화면 그리기 --- */
-    function show(고른카테고리, btn) {
-
-      // 1. 버튼 색 바꾸기
-      document.querySelectorAll('.tab').forEach(t => t.classList.remove('on'));
-      if (btn) btn.classList.add('on');
-
-      // 2. 보여줄 구역 고르기
-      const 보여줄구역 = (고른카테고리 === '전체')
-        ? cats
-        : cats.filter(c => c.name === 고른카테고리);
-
-      // 3. 구역마다 [제목 + 1위 큰카드 + 2~5위 줄] 을 만들어 넣기
-      document.getElementById('board').innerHTML = 보여줄구역.map(c => {
-
-        const 일위     = c.items[0];
-        const 나머지   = c.items.slice(1);   // 2위부터 끝까지
-        const 숨긴개수 = Math.max(0, c.items.length - 5);   // 6위부터는 접어둠
-
-        return `
-          <div class="section">
-
-            <div class="section-head">
-              <div class="ico">${c.ico}</div>
-              <h2>${c.name}</h2>
-              <span class="top">TOP ${c.items.length}</span>
-            </div>
-
-            <a class="hero" href="${링크(일위)}" target="_blank" rel="noopener noreferrer">
-              ${thumb(일위)}
-              <div class="info">
-                <span class="crown">👑 1위</span>
-                <div class="brand">${일위.brand}</div>
-                <div class="name">${일위.name}</div>
-                ${가격칸(일위)}
-              </div>
-            </a>
-
-            <div class="rows">
-              ${나머지.map((it, i) => {
-                const 순위 = i + 2;    // 나머지의 첫 번째가 2위이므로
-                // 5위까지만 처음에 보이고, 6위부터는 접어둡니다.
-                const 접기 = 순위 > 5 ? ' hid' : '';
-                return `
-                  <a class="row${접기}" href="${링크(it)}" target="_blank" rel="noopener noreferrer">
-                    <div class="num s${순위}">${순위}</div>
-                    ${thumb(it)}
-                    <div class="info">
-                      <div class="brand">${it.brand}</div>
-                      <div class="name">${it.name}</div>
-                    </div>
-                    ${가격칸(it)}
-                  </a>
-                `;
-              }).join('')}
-            </div>
-
-            ${숨긴개수 ? `
-              <button class="more" data-count="${숨긴개수}" data-open="0" onclick="더보기(this)">
-                ${숨긴개수}개 더보기
-              </button>` : ''}
-
+    /* --- 실시간 핫 아이템 격자 그리기 --- */
+    document.getElementById('hotgrid').innerHTML = 핫아이템.map(function (it, i) {
+      return `
+        <a class="cell" href="${링크(it)}" target="_blank" rel="noopener noreferrer">
+          <div class="ph" style="--photo:url('images/${it.img}')"></div>
+          <div class="cover">
+            <span class="rank">${String(i + 1).padStart(2, '0')}</span>
+            <div class="c-brand">${it.brand}</div>
+            <div class="c-name">${it.name}</div>
+            <div class="c-price ${it.price ? '' : 'ask'}">${가격글자(it.price)}</div>
           </div>
-        `;
-      }).join('');
+        </a>`;
+    }).join('');
+
+    /* --- 추천 장비 세트 카드 그리기 --- */
+    document.getElementById('packbox').innerHTML = 패키지.map(function (p) {
+
+      // 세트 안의 상품 가격을 모두 알고 있을 때만 합계를 보여줍니다.
+      const 모두알고있음 = p.items.every(function (it) { return it.price; });
+      const 합계 = p.items.reduce(function (합, it) { return 합 + (it.price || 0); }, 0);
+
+      return `
+        <div class="pack">
+          <div class="ph" style="--photo:url('images/${p.img}')">
+            <span class="label">${p.label}</span>
+          </div>
+          <div class="body">
+            <h3>${p.title}</h3>
+            <div class="desc">${p.desc}</div>
+            <ul>
+              ${p.items.map(function (it) {
+                return `
+                  <li>
+                    <span class="dot"></span>
+                    <span class="p-name">
+                      <span class="p-brand">${it.brand}</span> ${it.name}
+                    </span>
+                    <span class="p-price ${it.price ? '' : 'ask'}">${가격글자(it.price)}</span>
+                  </li>`;
+              }).join('')}
+            </ul>
+            <div class="foot">
+              <div class="sum">
+                ${모두알고있음
+                  ? '세트 합계 <b>' + 합계.toLocaleString() + '원</b>'
+                  : '가격 확인 중인 상품이 있습니다'}
+              </div>
+              <a class="btn btn-red" href="${링크(p.items[0])}" target="_blank" rel="noopener noreferrer"
+                 style="padding:11px 18px; font-size:12.5px;">보러가기 →</a>
+            </div>
+          </div>
+        </div>`;
+    }).join('');
+
+    /* --- 햄버거 메뉴 열고 닫기 --- */
+    function 메뉴열기() {
+      document.getElementById('menu').classList.toggle('open');
+      document.getElementById('burger').classList.toggle('open');
+    }
+    function 메뉴닫기() {
+      document.getElementById('menu').classList.remove('open');
+      document.getElementById('burger').classList.remove('open');
     }
 
-    /* 더보기 / 접기 버튼입니다.
-       6위부터의 줄에 붙은 hid 를 떼면 나타나고, 다시 붙이면 사라집니다. */
-    function 더보기(btn) {
-      const 구역   = btn.closest('.section');
-      const 펼쳐짐 = btn.dataset.open === '1';
+    /* --- 스크롤을 조금이라도 내리면 헤더에 배경 넣기 --- */
+    window.addEventListener('scroll', function () {
+      document.getElementById('head').classList.toggle('solid', window.scrollY > 60);
+    });
 
-      구역.querySelectorAll('.rows .row').forEach((줄, i) => {
-        if (i >= 4) 줄.classList.toggle('hid', 펼쳐짐);   // i=4 가 6위
+    /* --- 화면에 들어온 요소를 스르륵 나타나게 하기 ---
+       .up 이 붙은 상자가 화면에 보이기 시작하면 .shown 을 붙여 줍니다. */
+    /* 아주 오래된 브라우저라 이 기능이 없으면, 효과 없이 전부 그냥 보여 줍니다.
+       (효과 때문에 내용이 안 보이는 사고를 막는 안전장치입니다) */
+    if (!('IntersectionObserver' in window)) {
+      document.querySelectorAll('.up').forEach(function (el) { el.classList.add('shown'); });
+    } else {
+
+    const 관찰자 = new IntersectionObserver(function (목록) {
+      목록.forEach(function (대상) {
+        if (대상.isIntersecting) {
+          대상.target.classList.add('shown');
+          관찰자.unobserve(대상.target);   // 한 번 나타나면 더 안 봅니다
+        }
       });
+    }, { threshold: .12 });
 
-      btn.dataset.open = 펼쳐짐 ? '0' : '1';
-      btn.textContent  = 펼쳐짐 ? `${btn.dataset.count}개 더보기` : '접기';
-
-      // 접을 때 화면이 갑자기 아래로 튀지 않도록 구역 맨 위로 올려줍니다.
-      if (펼쳐짐) 구역.scrollIntoView({ block: 'start' });
+    document.querySelectorAll('.up').forEach(function (el) { 관찰자.observe(el); });
     }
-
-    // 페이지가 열리자마자 전체를 보여줍니다.
-    show('전체', null);
   </script>
 
 </body>

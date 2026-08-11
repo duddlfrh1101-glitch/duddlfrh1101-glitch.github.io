@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>알바트로스 | 이달의 골프 핫템</title>
+  <link rel="stylesheet" as="style" crossorigin
+        href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+
+  <style>
+    /* ========== 디자인 담당 (CSS) ========== */
+
+    :root {
+      --green:       #0f3d2e;
+      --green-light: #1e6e4f;
+      --bg:          #f4f5f7;
+      --card:        #ffffff;
+      --text:        #1a1d21;
+      --muted:       #8b8478;
+      --line:        #e9e6de;
+      --gold:        #b8933f;
+      --gold-light:  #e4c874;
+      --silver:      #9aa4ae;
+      --bronze:      #b07b4f;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Pretendard', 'Malgun Gothic', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      max-width: 480px;
+      margin: 0 auto;
+      padding-bottom: 84px;
+      letter-spacing: -.1px;
+    }
+
+    /* ----- 상단 헤더 ----- */
+    header {
+      background: var(--green);
+      color: white;
+      padding: 28px 22px 22px;
+      position: relative;
+    }
+    header .brand {
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+      color: var(--gold-light);
+      margin-bottom: 12px;
+    }
+    header .month { font-size: 12.5px; opacity: .7; letter-spacing: .3px; margin-bottom: 4px; }
+    header h1     { font-size: 22px; font-weight: 700; letter-spacing: -.3px; }
+
+    /* ----- 카테고리 버튼 줄 (누르면 그 구역만 보임) ----- */
+    /* 큰 분류 줄과 소분류 줄을 한 상자에 담아서 통째로 위에 붙여둡니다. */
+    .tabbar {
+      position: sticky;      /* 스크롤해도 위에 붙어있게 */
+      top: 0;
+      background: var(--bg);
+      z-index: 10;
+      border-bottom: 1px solid var(--line);
+    }
+    .tabs {
+      display: flex;
+      gap: 7px;
+      padding: 14px 20px;
+      overflow-x: auto;
+    }
+    .tab {
+      flex-shrink: 0;
+      padding: 7px 15px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: var(--card);
+      color: var(--muted);
+      font-size: 13.5px;
+      font-weight: 500;
+      font-family: inherit;
+      cursor: pointer;
+      transition: background .15s, color .15s, border-color .15s;
+    }
+    .tab.on {
+      background: var(--text);
+      border-color: var(--text);
+      color: white;
+      font-weight: 700;
+    }
+
+    /* ----- 소분류 버튼 줄 (골프채 → 드라이버·아이언·퍼터…) ----- */
+    /* 큰 분류를 고르면 이 줄이 나타납니다. '전체' 일 때는 숨어 있어요. */
+    .subtabs {
+      display: flex;
+      gap: 16px;
+      padding: 0 20px;
+      overflow-x: auto;
+    }
+    .subtab {
+      flex-shrink: 0;
+      padding: 2px 1px 9px;
+      border: none;
+      border-bottom: 2px solid transparent;
+      background: none;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 500;
+      font-family: inherit;
+      cursor: pointer;
+    }
+    .subtab.on {
+      color: var(--text);
+      font-weight: 700;
+      border-bottom-color: var(--text);
+    }
+
+    /* ----- 카테고리 구역 ----- */
+    .section { padding: 8px 20px 22px; }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin-bottom: 12px;
+    }
+    .section-head .ico {
+      width: 34px; height: 34px;
+      border-radius: 10px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 17px;
+    }
+    .section-head h2   { font-size: 17px; font-weight: 700; letter-spacing: -.2px; }
+    .section-head .top {
+      margin-left: auto;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: .3px;
+      color: var(--gold);
+      background: none;
+      border: 1px solid var(--gold-light);
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    /* ----- 사진 칸 공통 ----- */
+    /* 사진이 있으면 이모지를 덮고, 사진 파일이 없으면 이모지가 그대로 보입니다. */
+    .thumb { position: relative; overflow: hidden; }
+    .thumb img {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      object-fit: cover;   /* 비율 안 깨지게 꽉 채워 자르기 */
+    }
+
+    /* ----- 눌러서 쿠팡으로 이동하는 카드 ----- */
+    /* 카드 전체를 링크(a)로 만들되, 링크 특유의 파란 밑줄은 없앱니다. */
+    a.hero, a.row { text-decoration: none; color: inherit; }
+    a.hero:active, a.row:active { background: var(--bg); }
+
+    /* ----- 1위: 크게 강조 ----- */
+    .hero {
+      display: flex;
+      gap: 14px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-top: 2px solid var(--gold);
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 10px;
+    }
+    .hero .thumb {
+      width: 84px; height: 84px;
+      border-radius: 8px;
+      background: var(--bg);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 40px;
+      flex-shrink: 0;
+    }
+    .hero .crown {
+      display: inline-block;
+      color: var(--gold);
+      font-size: 10.5px; font-weight: 700;
+      letter-spacing: .2px;
+      margin-bottom: 8px;
+    }
+    .hero .brand { font-size: 12px; color: var(--muted); font-weight: 500; }
+    .hero .name  { font-size: 16px; font-weight: 700; letter-spacing: -.2px; margin: 3px 0 8px; }
+    .hero .price { font-size: 18px; font-weight: 700; color: var(--text); letter-spacing: -.2px; }
+
+    /* ----- 2~5위: 한 줄씩 간결하게 ----- */
+    .rows {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    /* 줄 사이 구분선은 '윗변'에 그립니다.
+       그래야 더보기로 뒤쪽 줄을 숨겨도 맨 아래 선이 겹쳐 보이지 않습니다. */
+    .row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 13px 14px;
+      border-top: 1px solid var(--line);
+    }
+    .row:first-child { border-top: none; }
+
+    /* 더보기로 접혀 있는 줄 */
+    .row.hid { display: none; }
+
+    .row .num {
+      width: 22px;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--muted);
+      text-align: center;
+      flex-shrink: 0;
+    }
+    .row .num.s2 { color: var(--silver); }
+    .row .num.s3 { color: var(--bronze); }
+
+    .row .thumb {
+      width: 44px; height: 44px;
+      border-radius: 9px;
+      background: var(--bg);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 21px;
+      flex-shrink: 0;
+    }
+    .row .info  { flex: 1; min-width: 0; }
+    .row .brand { font-size: 11px; color: var(--muted); font-weight: 500; }
+    .row .name  {
+      font-size: 14px; font-weight: 700; letter-spacing: -.1px;
+      /* 이름이 길면 잘라내고 ... 표시 */
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .row .price {
+      font-size: 14px; font-weight: 700;
+      color: var(--text);
+      flex-shrink: 0;
+      letter-spacing: -.2px;
+    }
+
+    /* 아직 가격을 확인하지 않은 상품 */
+    .price.ask {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .hero .price.ask { font-size: 13px; }
+
+    /* ----- 더보기 버튼 ----- */
+    .more {
+      display: block;
+      width: 100%;
+      margin-top: 8px;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--card);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: -.1px;
+      cursor: pointer;
+    }
+    .more:active { background: var(--bg); }
+
+    /* ----- 가격 안내 문구 ----- */
+    .notice {
+      padding: 0 20px 26px;
+      font-size: 11.5px;
+      line-height: 1.6;
+      color: var(--muted);
+    }
+
+    /* ----- 하단 탭바 ----- */
+    nav {
+      position: fixed; bottom: 0;
+      width: 100%; max-width: 480px;
+      display: flex;
+      background: var(--card);
+      border-top: 1px solid var(--line);
+      padding: 10px 0 14px;
+    }
+    nav div { flex: 1; text-align: center; font-size: 10.5px; color: var(--muted); font-weight: 500; }
+    nav div.on { color: var(--text); font-weight: 700; }
+    nav .icon { font-size: 19px; display: block; margin-bottom: 3px; }
+  </style>
+</head>
+
+<body>
+
+  <header>
+    <!-- 브랜드 이름을 누르면 대문 페이지로 돌아갑니다 -->
+    <a class="brand" href="index.html" style="display:inline-block; color:inherit; text-decoration:none;">🦅 알바트로스</a>
+    <div class="month">2026년 8월</div>
+    <h1>이달의 골프 핫템</h1>
+  </header>
+
+  <div class="tabbar">
+    <div class="tabs" id="tabs"></div>
+    <div class="subtabs" id="subtabs"></div>
+  </div>
+
+  <!-- 카테고리 구역들이 자동으로 채워질 빈 상자 -->
+  <div id="board"></div>
+
+  <p class="notice">
+    ※ 가격이 적힌 상품은 2026년 8월 11일 쿠팡 판매가 기준입니다.
+    판매가는 수시로 바뀌므로 실제 구매 금액은 상품을 눌러 확인해 주세요.<br>
+    ※ '쿠팡에서 확인' 으로 표시된 상품은 아직 가격을 확인하지 않았습니다.<br>
+    ※ 순위는 실제 판매량 집계가 아닌 예시입니다.
+  </p>
+
+  <nav>
+    <div class="on"><span class="icon">🔥</span>핫템</div>
+    <div><span class="icon">🔍</span>검색</div>
+    <div><span class="icon">❤️</span>찜</div>
+    <div><span class="icon">👤</span>내정보</div>
+  </nav>
+
+
+  <script>
+    /* ========== 내용과 동작 담당 (JavaScript) ========== */
+
+    /* 카테고리별 상품 목록입니다.
+       매달 순위가 바뀌면 여기만 고치면 됩니다.
+       items 안의 순서가 곧 순위입니다. 위에 있을수록 높은 순위예요.
+       화면에는 5위까지만 보이고, 나머지는 '더보기' 를 눌러야 나옵니다.
+
+       sub   = 소분류입니다. (골프채 → 드라이버 / 아이언 / 퍼터 / 웨지)
+               큰 분류 버튼을 누르면 이 값들이 자동으로 소분류 버튼 줄이 됩니다.
+               새 소분류를 만들고 싶으면 그냥 새 이름을 적으면 되고,
+               버튼 순서는 목록에서 먼저 나온 순서를 따라갑니다.
+
+       img   = images 폴더에 넣을 사진 파일 이름입니다.
+               그 이름으로 사진을 저장하면 자동으로 나타나고,
+               파일이 없으면 옆의 emoji 가 대신 보입니다.
+
+       price = 쿠팡에서 확인한 실제 판매가입니다.
+               null 이면 아직 확인 전이라는 뜻이고,
+               화면에는 가격 대신 '쿠팡에서 확인' 이 표시됩니다. */
+    const cats = [
+      {
+        name: '골프채', ico: '🏌️',
+        items: [
+          { img: 'club-1.jpg',  emoji: '🏌️',  brand: '테일러메이드', name: 'Qi10 드라이버',         sub: '드라이버', price: 399800 },
+          { img: 'club-2.jpg',  emoji: '🏌️',  brand: '캘러웨이',     name: '패러다임 Ai 스모크',    sub: '드라이버', price: 358000 },
+          { img: 'club-3.jpg',  emoji: '🏌️',  brand: '핑',           name: 'G430 MAX 10K',          sub: '드라이버', price: 860000 },
+          { img: 'club-4.jpg',  emoji: '🏌️',  brand: '타이틀리스트', name: 'TSR3 드라이버',         sub: '드라이버', price: 1009000 },
+          { img: 'club-5.jpg',  emoji: '🏌️',  brand: '코브라',       name: '다크스피드 LS',         sub: '드라이버', price: 473000 },
+          { img: 'club-6.jpg',  emoji: '🏌️',  brand: '타이틀리스트', name: 'GT2 드라이버',          sub: '드라이버', price: null },
+          { img: 'club-7.jpg',  emoji: '🏌️',  brand: '테일러메이드', name: '스텔스2 드라이버',      sub: '드라이버', price: null },
+          { img: 'club-8.jpg',  emoji: '🏌️',  brand: '캘러웨이',     name: '로그 ST 맥스 드라이버', sub: '드라이버', price: null },
+          { img: 'club-9.jpg',  emoji: '🏌️',  brand: '미즈노',       name: 'ST-Z 230 드라이버',     sub: '드라이버', price: null },
+          { img: 'club-10.jpg', emoji: '🏌️',  brand: '스릭슨',       name: 'ZX5 MkII 드라이버',     sub: '드라이버', price: null },
+          { img: 'club-11.jpg', emoji: '🏌️',  brand: '젝시오',       name: '13 드라이버',           sub: '드라이버', price: null },
+          { img: 'club-12.jpg', emoji: '🏌️',  brand: '혼마',         name: '베레스 09 드라이버',    sub: '드라이버', price: null },
+          { img: 'club-13.jpg', emoji: '⛳', brand: '타이틀리스트', name: 'T100 아이언',           sub: '아이언',   price: null },
+          { img: 'club-14.jpg', emoji: '⛳', brand: '캘러웨이',     name: '에이펙스 아이언',       sub: '아이언',   price: null },
+          { img: 'club-15.jpg', emoji: '⛳', brand: '핑',           name: 'G430 아이언',           sub: '아이언',   price: null },
+          { img: 'club-16.jpg', emoji: '🥍', brand: '오디세이',     name: '화이트 핫 OG 퍼터',     sub: '퍼터',     price: null },
+          { img: 'club-17.jpg', emoji: '🪓', brand: '타이틀리스트', name: '보키 SM10 웨지',        sub: '웨지',     price: null },
+          { img: 'club-18.jpg', emoji: '🪓', brand: '클리브랜드',   name: 'RTX6 지프코어 웨지',    sub: '웨지',     price: null },
+          { img: 'club-19.jpg', emoji: '🥍', brand: '테일러메이드', name: '스파이더 GT 퍼터',      sub: '퍼터',     price: null },
+          { img: 'club-20.jpg', emoji: '🥍', brand: '핑',           name: 'PLD 앤서 퍼터',         sub: '퍼터',     price: null },
+          { img: 'club-21.jpg', emoji: '🪓', brand: '캘러웨이',     name: '죠스 로우스핀 웨지',    sub: '웨지',     price: null },
+        ]
+      },
+      {
+        name: '남성의류', ico: '👔',
+        items: [
+          { img: 'men-1.jpg',  emoji: '👕', brand: '제이린드버그', name: '투어 테크 폴로 반팔',   sub: '티셔츠', price: 108000 },
+          { img: 'men-2.jpg',  emoji: '👖', brand: '타이틀리스트', name: '스트레치 골프 팬츠',    sub: '바지',   price: 217800 },
+          { img: 'men-3.jpg',  emoji: '👕', brand: '말본골프',     name: '시그니처 반팔 티',      sub: '티셔츠', price: 137900 },
+          { img: 'men-4.jpg',  emoji: '🧥', brand: '타이틀리스트', name: '남성 골프 바람막이',    sub: '아우터', price: 210000 },
+          { img: 'men-5.jpg',  emoji: '🦺', brand: '풋조이',       name: '하이브리드 베스트',     sub: '아우터', price: 205000 },
+          { img: 'men-6.jpg',  emoji: '👕', brand: '나이키골프',   name: '남성 드라이핏 폴로',    sub: '티셔츠', price: null },
+          { img: 'men-7.jpg',  emoji: '👖', brand: '아디다스골프', name: '남성 골프 팬츠',        sub: '바지',   price: null },
+          { img: 'men-8.jpg',  emoji: '👕', brand: '언더아머',     name: '남성 골프 폴로',        sub: '티셔츠', price: null },
+          { img: 'men-9.jpg',  emoji: '👕', brand: '데상트골프',   name: '남성 반팔 폴로',        sub: '티셔츠', price: null },
+          { img: 'men-10.jpg', emoji: '👕', brand: '잭니클라우스', name: '남성 반팔 티셔츠',      sub: '티셔츠', price: null },
+          { img: 'men-11.jpg', emoji: '👖', brand: '와이드앵글',   name: '남성 골프 팬츠',        sub: '바지',   price: null },
+          { img: 'men-12.jpg', emoji: '👕', brand: '까스텔바작',   name: '남성 반팔 티셔츠',      sub: '티셔츠', price: null },
+          { img: 'men-13.jpg', emoji: '👕', brand: '르꼬끄골프',   name: '남성 반팔 폴로',        sub: '티셔츠', price: null },
+          { img: 'men-14.jpg', emoji: '👕', brand: '핑',           name: '남성 골프 반팔 티셔츠', sub: '티셔츠', price: null },
+          { img: 'men-15.jpg', emoji: '👕', brand: '테일러메이드', name: '남성 골프 반팔 티셔츠', sub: '티셔츠', price: null },
+          { img: 'men-16.jpg', emoji: '👖', brand: '캘러웨이',     name: '남성 골프 바지',        sub: '바지',   price: null },
+          { img: 'men-17.jpg', emoji: '👟', brand: '풋조이',       name: '남성 골프화',           sub: '신발',   price: null },
+          { img: 'men-18.jpg', emoji: '👟', brand: '아디다스골프', name: '남성 골프화',           sub: '신발',   price: null },
+          { img: 'men-19.jpg', emoji: '🧥', brand: '아디다스골프', name: '남성 골프 후드집업',    sub: '아우터', price: null },
+          { img: 'men-20.jpg', emoji: '👟', brand: '나이키골프',   name: '남성 골프화',           sub: '신발',   price: null },
+        ]
+      },
+      {
+        name: '여성의류', ico: '👗',
+        items: [
+          { img: 'women-1.jpg',  emoji: '👗', brand: '잭니클라우스',   name: '여성 골프 스커트',      sub: '스커트·원피스', price: 56430 },
+          { img: 'women-2.jpg',  emoji: '👚', brand: '마스터바니',     name: '슬리브리스 니트',       sub: '티셔츠',        price: 177200 },
+          { img: 'women-3.jpg',  emoji: '👗', brand: '와이드앵글',     name: '여성 골프 원피스',      sub: '스커트·원피스', price: 66300 },
+          { img: 'women-4.jpg',  emoji: '🧥', brand: '세인트앤드류스', name: '니트 가디건',           sub: '아우터',        price: 534000 },
+          { img: 'women-5.jpg',  emoji: '👚', brand: '나이키골프',     name: '여성 반팔 티셔츠',      sub: '티셔츠',        price: 59800 },
+          { img: 'women-6.jpg',  emoji: '👗', brand: '아디다스골프',   name: '여성 골프 스커트',      sub: '스커트·원피스', price: null },
+          { img: 'women-7.jpg',  emoji: '👚', brand: '언더아머',       name: '여성 골프 폴로',        sub: '티셔츠',        price: null },
+          { img: 'women-8.jpg',  emoji: '👚', brand: '데상트골프',     name: '여성 반팔 티셔츠',      sub: '티셔츠',        price: null },
+          { img: 'women-9.jpg',  emoji: '👗', brand: '까스텔바작',     name: '여성 골프 원피스',      sub: '스커트·원피스', price: null },
+          { img: 'women-10.jpg', emoji: '👚', brand: '르꼬끄골프',     name: '여성 골프 티셔츠',      sub: '티셔츠',        price: null },
+          { img: 'women-11.jpg', emoji: '👗', brand: '핑',             name: '여성 골프 스커트',      sub: '스커트·원피스', price: null },
+          { img: 'women-12.jpg', emoji: '👚', brand: '테일러메이드',   name: '여성 골프 반팔 티셔츠', sub: '티셔츠',        price: null },
+          { img: 'women-13.jpg', emoji: '👗', brand: '캘러웨이',       name: '여성 골프 스커트',      sub: '스커트·원피스', price: null },
+          { img: 'women-14.jpg', emoji: '👖', brand: '잭니클라우스',   name: '여성 골프 팬츠',        sub: '바지',          price: null },
+          { img: 'women-15.jpg', emoji: '🧥', brand: '와이드앵글',     name: '여성 바람막이',         sub: '아우터',        price: null },
+          { img: 'women-16.jpg', emoji: '👚', brand: '볼빅',           name: '여성 골프 티셔츠',      sub: '티셔츠',        price: null },
+          { img: 'women-17.jpg', emoji: '🧢', brand: '타이틀리스트',   name: '여성 골프 모자',        sub: '신발·모자',     price: null },
+          { img: 'women-18.jpg', emoji: '👟', brand: '풋조이',         name: '여성 골프화',           sub: '신발·모자',     price: null },
+          { img: 'women-19.jpg', emoji: '👖', brand: '아디다스골프',   name: '여성 골프 팬츠',        sub: '바지',          price: null },
+          { img: 'women-20.jpg', emoji: '👖', brand: '데상트골프',     name: '여성 골프 팬츠',        sub: '바지',          price: null },
+          { img: 'women-21.jpg', emoji: '🧥', brand: '캘러웨이',       name: '여성 골프 후드집업',    sub: '아우터',        price: null },
+          { img: 'women-22.jpg', emoji: '👟', brand: '아디다스골프',   name: '여성 골프화',           sub: '신발·모자',     price: null },
+        ]
+      },
+      {
+        name: '장갑', ico: '🧤',
+        items: [
+          { img: 'glove-1.jpg',  emoji: '🧤', brand: '풋조이',       name: '위어솦 장갑',      sub: '남성', price: 23650 },
+          { img: 'glove-2.jpg',  emoji: '🧤', brand: '타이틀리스트', name: '프로페셔널 장갑',  sub: '남성', price: 22000 },
+          { img: 'glove-3.jpg',  emoji: '🧤', brand: '캘러웨이',     name: '다우코어 투어',    sub: '남성', price: 16500 },
+          { img: 'glove-4.jpg',  emoji: '🧤', brand: '미즈노',       name: '엘리트 양피 장갑', sub: '남성', price: 9900 },
+          { img: 'glove-5.jpg',  emoji: '🧤', brand: '젝시오',       name: '프리미엄 실리콘',  sub: '남성', price: 19880 },
+          { img: 'glove-6.jpg',  emoji: '🧤', brand: '풋조이',       name: '스타솦 장갑',      sub: '남성', price: null },
+          { img: 'glove-7.jpg',  emoji: '🧤', brand: '나이키골프',   name: '남성 골프장갑',    sub: '남성', price: null },
+          { img: 'glove-8.jpg',  emoji: '🧤', brand: '아디다스골프', name: '골프장갑',         sub: '남성', price: null },
+          { img: 'glove-9.jpg',  emoji: '🧤', brand: '핑',           name: '남성 골프장갑',    sub: '남성', price: null },
+          { img: 'glove-10.jpg', emoji: '🧤', brand: '볼빅',         name: '골프장갑',         sub: '남성', price: null },
+          { img: 'glove-11.jpg', emoji: '🧤', brand: '브리지스톤',   name: '골프장갑',         sub: '남성', price: null },
+          { img: 'glove-12.jpg', emoji: '🧤', brand: '스릭슨',       name: '올웨더 장갑',      sub: '남성', price: null },
+          { img: 'glove-13.jpg', emoji: '🧤', brand: '테일러메이드', name: '골프장갑',         sub: '남성', price: null },
+          { img: 'glove-14.jpg', emoji: '🧤', brand: '캘러웨이',     name: '웨더 스판 장갑',   sub: '남성', price: null },
+          { img: 'glove-15.jpg', emoji: '🧤', brand: '혼마',         name: '골프장갑',         sub: '남성', price: null },
+          { img: 'glove-16.jpg', emoji: '🧤', brand: '던롭',         name: '골프장갑',         sub: '남성', price: null },
+          { img: 'glove-17.jpg', emoji: '🧤', brand: '르꼬끄골프',   name: '골프장갑',         sub: '남성', price: null },
+          { img: 'glove-18.jpg', emoji: '🧤', brand: '마루망',       name: '골프장갑',         sub: '남성', price: null },
+          { img: 'glove-19.jpg', emoji: '🧤', brand: '풋조이',       name: '여성 위어솦 장갑', sub: '여성', price: null },
+          { img: 'glove-20.jpg', emoji: '🧤', brand: '캘러웨이',     name: '여성 골프장갑',    sub: '여성', price: null },
+          { img: 'glove-21.jpg', emoji: '🧤', brand: '타이틀리스트', name: '여성 골프장갑',    sub: '여성', price: null },
+        ]
+      },
+      {
+        name: '골프공', ico: '⛳',
+        items: [
+          { img: 'ball-1.jpg',  emoji: '⛳', brand: '타이틀리스트', name: '프로 V1 (12구)',           sub: '투어',        price: 68750 },
+          { img: 'ball-2.jpg',  emoji: '⛳', brand: '테일러메이드', name: 'TP5 (12구)',               sub: '투어',        price: 51400 },
+          { img: 'ball-3.jpg',  emoji: '⛳', brand: '캘러웨이',     name: '크롬 소프트 (12구)',       sub: '투어',        price: 52000 },
+          { img: 'ball-4.jpg',  emoji: '⛳', brand: '브리지스톤',   name: '투어 B XS (12구)',         sub: '투어',        price: 55000 },
+          { img: 'ball-5.jpg',  emoji: '⛳', brand: '스릭슨',       name: 'Z-STAR XV (12구)',         sub: '투어',        price: 43030 },
+          { img: 'ball-6.jpg',  emoji: '⛳', brand: '타이틀리스트', name: '프로 V1x (12구)',          sub: '투어',        price: null },
+          { img: 'ball-7.jpg',  emoji: '⛳', brand: '타이틀리스트', name: 'AVX (12구)',               sub: '투어',        price: null },
+          { img: 'ball-8.jpg',  emoji: '⛳', brand: '캘러웨이',     name: '슈퍼소프트 (12구)',        sub: '소프트·거리', price: null },
+          { img: 'ball-9.jpg',  emoji: '⛳', brand: '테일러메이드', name: '투어 리스폰스 (12구)',     sub: '투어',        price: null },
+          { img: 'ball-10.jpg', emoji: '⛳', brand: '스릭슨',       name: '소프트 필 (12구)',         sub: '소프트·거리', price: null },
+          { img: 'ball-11.jpg', emoji: '⛳', brand: '브리지스톤',   name: 'e6 (12구)',                sub: '소프트·거리', price: null },
+          { img: 'ball-12.jpg', emoji: '⛳', brand: '볼빅',         name: '비비드 (12구)',            sub: '컬러볼',      price: null },
+          { img: 'ball-13.jpg', emoji: '⛳', brand: '젝시오',       name: '리바운드 드라이브 (12구)', sub: '소프트·거리', price: null },
+          { img: 'ball-14.jpg', emoji: '⛳', brand: '혼마',         name: 'D1 (12구)',                sub: '소프트·거리', price: null },
+          { img: 'ball-15.jpg', emoji: '⛳', brand: '던롭',         name: 'DDH 골프공 (12구)',        sub: '소프트·거리', price: null },
+          { img: 'ball-16.jpg', emoji: '⛳', brand: '핑',           name: '골프공 (12구)',            sub: '소프트·거리', price: null },
+          { img: 'ball-17.jpg', emoji: '⛳', brand: '미즈노',       name: 'RB 골프공 (12구)',         sub: '소프트·거리', price: null },
+          { img: 'ball-18.jpg', emoji: '⛳', brand: '캘러웨이',     name: '워버드 (12구)',            sub: '소프트·거리', price: null },
+          { img: 'ball-19.jpg', emoji: '⛳', brand: '볼빅',         name: '비스타 iV (12구)',         sub: '컬러볼',      price: null },
+          { img: 'ball-20.jpg', emoji: '⛳', brand: '캘러웨이',     name: '슈퍼소프트 매트 컬러',     sub: '컬러볼',      price: null },
+        ]
+      },
+    ];
+
+
+    /* 사진 칸을 만드는 기능입니다.
+       이모지를 깔아두고 그 위에 사진을 덮습니다.
+       사진 파일이 없으면 onerror 가 작동해서 사진만 사라지고 이모지가 남습니다. */
+    /* 상품을 눌렀을 때 이동할 주소를 만듭니다.
+       기본은 '브랜드 + 제품명' 으로 검색한 쿠팡 검색 결과 페이지입니다.
+
+       나중에 쿠팡 파트너스에 승인되면, 위 목록의 상품에
+       link: 'https://...'  한 줄만 추가하면 그 주소가 대신 쓰입니다. */
+    function 링크(it) {
+      if (it.link) return it.link;
+      const 검색어 = encodeURIComponent(`${it.brand} ${it.name}`);
+      return `https://www.coupang.com/np/search?q=${검색어}`;
+    }
+
+    /* 가격 칸을 만듭니다.
+       아직 확인 안 한 상품(price 가 null)은 숫자 대신 안내 문구를 보여줍니다.
+       없는 가격을 지어내지 않기 위한 장치입니다. */
+    function 가격칸(it) {
+      return it.price
+        ? `<div class="price">${it.price.toLocaleString()}원</div>`
+        : `<div class="price ask">쿠팡에서 확인</div>`;
+    }
+
+    function thumb(it) {
+      const 사진 = it.img
+        ? `<img src="images/${it.img}" alt="${it.name}" onerror="this.remove()">`
+        : '';
+      return `<div class="thumb">${it.emoji}${사진}</div>`;
+    }
+
+    /* --- 지금 무엇을 보고 있는지 기억해 두는 곳 --- */
+    let 고른큰분류  = '전체';
+    let 고른소분류  = '전체';
+
+    /* 한 카테고리 안에 어떤 소분류가 있는지 모아옵니다.
+       상품 목록에 적힌 순서대로, 중복 없이 담습니다. */
+    function 소분류목록(c) {
+      const 목록 = [];
+      c.items.forEach(it => {
+        if (it.sub && !목록.includes(it.sub)) 목록.push(it.sub);
+      });
+      return 목록;
+    }
+
+    /* 큰 분류 버튼을 눌렀을 때. 소분류는 '전체' 로 되돌립니다. */
+    function 큰분류선택(이름) {
+      고른큰분류 = 이름;
+      고른소분류 = '전체';
+      그리기();
+    }
+
+    /* 소분류 버튼을 눌렀을 때. */
+    function 소분류선택(이름) {
+      고른소분류 = 이름;
+      그리기();
+    }
+
+    /* --- 화면 그리기 --- */
+    function 그리기() {
+
+      // 1. 큰 분류 버튼 줄 ('전체' + 카테고리 이름들)
+      const 큰분류목록 = ['전체', ...cats.map(c => c.name)];
+      document.getElementById('tabs').innerHTML = 큰분류목록.map(이름 =>
+        `<button class="tab ${이름 === 고른큰분류 ? 'on' : ''}"
+                 onclick="큰분류선택('${이름}')">${이름}</button>`
+      ).join('');
+
+      // 2. 소분류 버튼 줄
+      //    큰 분류를 하나 고른 상태에서만, 소분류가 2개 이상일 때만 보여줍니다.
+      const 고른구역 = cats.find(c => c.name === 고른큰분류);
+      const 소분류들 = 고른구역 ? 소분류목록(고른구역) : [];
+      const 소분류줄 = document.getElementById('subtabs');
+
+      if (소분류들.length > 1) {
+        소분류줄.style.display = 'flex';
+        소분류줄.innerHTML = ['전체', ...소분류들].map(이름 =>
+          `<button class="subtab ${이름 === 고른소분류 ? 'on' : ''}"
+                   onclick="소분류선택('${이름}')">${이름}</button>`
+        ).join('');
+      } else {
+        소분류줄.style.display = 'none';
+        소분류줄.innerHTML = '';
+      }
+
+      // 3. 본문 채우기
+      const 보여줄구역 = 고른구역 ? [고른구역] : cats;
+      document.getElementById('board').innerHTML = 보여줄구역.map(구역HTML).join('');
+    }
+
+    /* 카테고리 한 구역을 [제목 + 1위 큰카드 + 2위부터 줄] 모양으로 만듭니다. */
+    function 구역HTML(c) {
+
+      // 소분류를 골랐으면 그 소분류 상품만 남기고, 순위는 1위부터 다시 매깁니다.
+      const 상품들 = (고른소분류 === '전체')
+        ? c.items
+        : c.items.filter(it => it.sub === 고른소분류);
+
+      if (상품들.length === 0) return '';
+
+      const 제목     = (고른소분류 === '전체') ? c.name : `${c.name} · ${고른소분류}`;
+      const 일위     = 상품들[0];
+      const 나머지   = 상품들.slice(1);   // 2위부터 끝까지
+      const 숨긴개수 = Math.max(0, 상품들.length - 5);   // 6위부터는 접어둠
+
+      return `
+        <div class="section">
+
+          <div class="section-head">
+            <div class="ico">${c.ico}</div>
+            <h2>${제목}</h2>
+            <span class="top">TOP ${상품들.length}</span>
+          </div>
+
+          <a class="hero" href="${링크(일위)}" target="_blank" rel="noopener noreferrer">
+            ${thumb(일위)}
+            <div class="info">
+              <span class="crown">👑 1위</span>
+              <div class="brand">${일위.brand}</div>
+              <div class="name">${일위.name}</div>
+              ${가격칸(일위)}
+            </div>
+          </a>
+
+          ${나머지.length === 0 ? '' : `
+            <div class="rows">
+              ${나머지.map((it, i) => {
+                const 순위 = i + 2;    // 나머지의 첫 번째가 2위이므로
+                // 5위까지만 처음에 보이고, 6위부터는 접어둡니다.
+                const 접기 = 순위 > 5 ? ' hid' : '';
+                return `
+                  <a class="row${접기}" href="${링크(it)}" target="_blank" rel="noopener noreferrer">
+                    <div class="num s${순위}">${순위}</div>
+                    ${thumb(it)}
+                    <div class="info">
+                      <div class="brand">${it.brand}</div>
+                      <div class="name">${it.name}</div>
+                    </div>
+                    ${가격칸(it)}
+                  </a>
+                `;
+              }).join('')}
+            </div>`}
+
+          ${숨긴개수 ? `
+            <button class="more" data-count="${숨긴개수}" data-open="0" onclick="더보기(this)">
+              ${숨긴개수}개 더보기
+            </button>` : ''}
+
+        </div>
+      `;
+    }
+
+    /* 더보기 / 접기 버튼입니다.
+       6위부터의 줄에 붙은 hid 를 떼면 나타나고, 다시 붙이면 사라집니다. */
+    function 더보기(btn) {
+      const 구역   = btn.closest('.section');
+      const 펼쳐짐 = btn.dataset.open === '1';
+
+      구역.querySelectorAll('.rows .row').forEach((줄, i) => {
+        if (i >= 4) 줄.classList.toggle('hid', 펼쳐짐);   // i=4 가 6위
+      });
+
+      btn.dataset.open = 펼쳐짐 ? '0' : '1';
+      btn.textContent  = 펼쳐짐 ? `${btn.dataset.count}개 더보기` : '접기';
+
+      // 접을 때 화면이 갑자기 아래로 튀지 않도록 구역 맨 위로 올려줍니다.
+      if (펼쳐짐) 구역.scrollIntoView({ block: 'start' });
+    }
+
+    /* 페이지가 열릴 때 실행됩니다.
+       대문 페이지(home.html)에서 'index.html?cat=골프채' 처럼 눌러 들어오면
+       주소 뒤에 붙은 cat 값을 읽어서 그 카테고리를 미리 골라 둡니다.
+       그냥 index.html 로 들어오면 예전처럼 '전체' 가 보입니다. */
+    const 주소로받은분류 = new URLSearchParams(location.search).get('cat');
+    if (주소로받은분류 && cats.some(c => c.name === 주소로받은분류)) {
+      고른큰분류 = 주소로받은분류;
+    }
+
+    그리기();
+  </script>
+
+</body>
+</html>
