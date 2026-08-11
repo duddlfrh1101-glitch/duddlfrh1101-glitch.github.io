@@ -168,14 +168,19 @@
       border-radius: 10px;
       overflow: hidden;
     }
+    /* 줄 사이 구분선은 '윗변'에 그립니다.
+       그래야 더보기로 뒤쪽 줄을 숨겨도 맨 아래 선이 겹쳐 보이지 않습니다. */
     .row {
       display: flex;
       align-items: center;
       gap: 12px;
       padding: 13px 14px;
-      border-bottom: 1px solid var(--line);
+      border-top: 1px solid var(--line);
     }
-    .row:last-child { border-bottom: none; }
+    .row:first-child { border-top: none; }
+
+    /* 더보기로 접혀 있는 줄 */
+    .row.hid { display: none; }
 
     .row .num {
       width: 22px;
@@ -273,11 +278,11 @@
       {
         name: '골프채', ico: '🏌️',
         items: [
-          { img: 'club-1.jpg', emoji: '🏌️', brand: '테일러메이드', name: 'Qi10 드라이버',      price: 890000 },
-          { img: 'club-2.jpg', emoji: '🏌️', brand: '캘러웨이',     name: '패러다임 Ai 스모크',  price: 950000 },
-          { img: 'club-3.jpg', emoji: '🏌️', brand: '핑',           name: 'G430 MAX 10K',       price: 870000 },
-          { img: 'club-4.jpg', emoji: '🏌️', brand: '타이틀리스트', name: 'TSR3 드라이버',       price: 830000 },
-          { img: 'club-5.jpg', emoji: '🏌️', brand: '코브라',       name: '다크스피드 LS',       price: 780000 },
+          { img: 'club-1.jpg', emoji: '🏌️', brand: '테일러메이드', name: 'Qi10 드라이버',      price: 399800 },
+          { img: 'club-2.jpg', emoji: '🏌️', brand: '캘러웨이',     name: '패러다임 Ai 스모크',  price: 358000 },
+          { img: 'club-3.jpg', emoji: '🏌️', brand: '핑',           name: 'G430 MAX 10K',       price: 860000 },
+          { img: 'club-4.jpg', emoji: '🏌️', brand: '타이틀리스트', name: 'TSR3 드라이버',      price: 1009000 },
+          { img: 'club-5.jpg', emoji: '🏌️', brand: '코브라',       name: '다크스피드 LS',       price: 473000 },
         ]
       },
       {
