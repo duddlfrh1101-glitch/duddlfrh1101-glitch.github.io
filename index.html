@@ -215,6 +215,32 @@
       letter-spacing: -.2px;
     }
 
+    /* 아직 가격을 확인하지 않은 상품 */
+    .price.ask {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .hero .price.ask { font-size: 13px; }
+
+    /* ----- 더보기 버튼 ----- */
+    .more {
+      display: block;
+      width: 100%;
+      margin-top: 8px;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--card);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: -.1px;
+      cursor: pointer;
+    }
+    .more:active { background: var(--bg); }
+
     /* ----- 가격 안내 문구 ----- */
     .notice {
       padding: 0 20px 26px;
@@ -252,8 +278,9 @@
   <div id="board"></div>
 
   <p class="notice">
-    ※ 가격은 2026년 8월 11일 쿠팡 판매가 기준입니다.
+    ※ 가격이 적힌 상품은 2026년 8월 11일 쿠팡 판매가 기준입니다.
     판매가는 수시로 바뀌므로 실제 구매 금액은 상품을 눌러 확인해 주세요.<br>
+    ※ '쿠팡에서 확인' 으로 표시된 상품은 아직 가격을 확인하지 않았습니다.<br>
     ※ 순위는 실제 판매량 집계가 아닌 예시입니다.
   </p>
 
@@ -268,62 +295,132 @@
   <script>
     /* ========== 내용과 동작 담당 (JavaScript) ========== */
 
-    /* 카테고리별 TOP 5 목록입니다.
+    /* 카테고리별 상품 목록입니다.
        매달 순위가 바뀌면 여기만 고치면 됩니다.
        items 안의 순서가 곧 순위입니다. 위에 있을수록 높은 순위예요.
+       화면에는 5위까지만 보이고, 나머지는 '더보기' 를 눌러야 나옵니다.
 
-       img = images 폴더에 넣을 사진 파일 이름입니다.
-             그 이름으로 사진을 저장하면 자동으로 나타나고,
-             파일이 없으면 옆의 emoji 가 대신 보입니다. */
+       img   = images 폴더에 넣을 사진 파일 이름입니다.
+               그 이름으로 사진을 저장하면 자동으로 나타나고,
+               파일이 없으면 옆의 emoji 가 대신 보입니다.
+
+       price = 쿠팡에서 확인한 실제 판매가입니다.
+               null 이면 아직 확인 전이라는 뜻이고,
+               화면에는 가격 대신 '쿠팡에서 확인' 이 표시됩니다. */
     const cats = [
       {
         name: '골프채', ico: '🏌️',
         items: [
-          { img: 'club-1.jpg', emoji: '🏌️', brand: '테일러메이드', name: 'Qi10 드라이버',      price: 399800 },
-          { img: 'club-2.jpg', emoji: '🏌️', brand: '캘러웨이',     name: '패러다임 Ai 스모크',  price: 358000 },
-          { img: 'club-3.jpg', emoji: '🏌️', brand: '핑',           name: 'G430 MAX 10K',       price: 860000 },
-          { img: 'club-4.jpg', emoji: '🏌️', brand: '타이틀리스트', name: 'TSR3 드라이버',      price: 1009000 },
-          { img: 'club-5.jpg', emoji: '🏌️', brand: '코브라',       name: '다크스피드 LS',       price: 473000 },
+          { img: 'club-1.jpg',  emoji: '🏌️', brand: '테일러메이드', name: 'Qi10 드라이버',         price: 399800 },
+          { img: 'club-2.jpg',  emoji: '🏌️', brand: '캘러웨이',     name: '패러다임 Ai 스모크',    price: 358000 },
+          { img: 'club-3.jpg',  emoji: '🏌️', brand: '핑',           name: 'G430 MAX 10K',          price: 860000 },
+          { img: 'club-4.jpg',  emoji: '🏌️', brand: '타이틀리스트', name: 'TSR3 드라이버',         price: 1009000 },
+          { img: 'club-5.jpg',  emoji: '🏌️', brand: '코브라',       name: '다크스피드 LS',         price: 473000 },
+          { img: 'club-6.jpg',  emoji: '🏌️', brand: '타이틀리스트', name: 'GT2 드라이버',          price: null },
+          { img: 'club-7.jpg',  emoji: '🏌️', brand: '테일러메이드', name: '스텔스2 드라이버',      price: null },
+          { img: 'club-8.jpg',  emoji: '🏌️', brand: '캘러웨이',     name: '로그 ST 맥스 드라이버', price: null },
+          { img: 'club-9.jpg',  emoji: '🏌️', brand: '미즈노',       name: 'ST-Z 230 드라이버',     price: null },
+          { img: 'club-10.jpg', emoji: '🏌️', brand: '스릭슨',       name: 'ZX5 MkII 드라이버',     price: null },
+          { img: 'club-11.jpg', emoji: '🏌️', brand: '젝시오',       name: '13 드라이버',           price: null },
+          { img: 'club-12.jpg', emoji: '🏌️', brand: '혼마',         name: '베레스 09 드라이버',    price: null },
+          { img: 'club-13.jpg', emoji: '⛳', brand: '타이틀리스트', name: 'T100 아이언',           price: null },
+          { img: 'club-14.jpg', emoji: '⛳', brand: '캘러웨이',     name: '에이펙스 아이언',       price: null },
+          { img: 'club-15.jpg', emoji: '⛳', brand: '핑',           name: 'G430 아이언',           price: null },
+          { img: 'club-16.jpg', emoji: '🥍', brand: '오디세이',     name: '화이트 핫 OG 퍼터',     price: null },
+          { img: 'club-17.jpg', emoji: '🪓', brand: '타이틀리스트', name: '보키 SM10 웨지',        price: null },
+          { img: 'club-18.jpg', emoji: '🪓', brand: '클리브랜드',   name: 'RTX6 지프코어 웨지',    price: null },
         ]
       },
       {
         name: '남성의류', ico: '👔',
         items: [
-          { img: 'men-1.jpg', emoji: '👕', brand: '제이린드버그', name: '투어 테크 폴로 반팔', price: 108000 },
-          { img: 'men-2.jpg', emoji: '👖', brand: '타이틀리스트', name: '스트레치 골프 팬츠',  price: 217800 },
-          { img: 'men-3.jpg', emoji: '👕', brand: '말본골프',     name: '시그니처 반팔 티',    price: 137900 },
-          { img: 'men-4.jpg', emoji: '🧥', brand: '타이틀리스트', name: '남성 골프 바람막이',  price: 210000 },
-          { img: 'men-5.jpg', emoji: '🦺', brand: '풋조이',       name: '하이브리드 베스트',   price: 205000 },
+          { img: 'men-1.jpg',  emoji: '👕', brand: '제이린드버그', name: '투어 테크 폴로 반팔',   price: 108000 },
+          { img: 'men-2.jpg',  emoji: '👖', brand: '타이틀리스트', name: '스트레치 골프 팬츠',    price: 217800 },
+          { img: 'men-3.jpg',  emoji: '👕', brand: '말본골프',     name: '시그니처 반팔 티',      price: 137900 },
+          { img: 'men-4.jpg',  emoji: '🧥', brand: '타이틀리스트', name: '남성 골프 바람막이',    price: 210000 },
+          { img: 'men-5.jpg',  emoji: '🦺', brand: '풋조이',       name: '하이브리드 베스트',     price: 205000 },
+          { img: 'men-6.jpg',  emoji: '👕', brand: '나이키골프',   name: '남성 드라이핏 폴로',    price: null },
+          { img: 'men-7.jpg',  emoji: '👖', brand: '아디다스골프', name: '남성 골프 팬츠',        price: null },
+          { img: 'men-8.jpg',  emoji: '👕', brand: '언더아머',     name: '남성 골프 폴로',        price: null },
+          { img: 'men-9.jpg',  emoji: '👕', brand: '데상트골프',   name: '남성 반팔 폴로',        price: null },
+          { img: 'men-10.jpg', emoji: '👕', brand: '잭니클라우스', name: '남성 반팔 티셔츠',      price: null },
+          { img: 'men-11.jpg', emoji: '👖', brand: '와이드앵글',   name: '남성 골프 팬츠',        price: null },
+          { img: 'men-12.jpg', emoji: '👕', brand: '까스텔바작',   name: '남성 반팔 티셔츠',      price: null },
+          { img: 'men-13.jpg', emoji: '👕', brand: '르꼬끄골프',   name: '남성 반팔 폴로',        price: null },
+          { img: 'men-14.jpg', emoji: '👕', brand: '핑',           name: '남성 골프 반팔 티셔츠', price: null },
+          { img: 'men-15.jpg', emoji: '👕', brand: '테일러메이드', name: '남성 골프 반팔 티셔츠', price: null },
+          { img: 'men-16.jpg', emoji: '👖', brand: '캘러웨이',     name: '남성 골프 바지',        price: null },
+          { img: 'men-17.jpg', emoji: '👟', brand: '풋조이',       name: '남성 골프화',           price: null },
+          { img: 'men-18.jpg', emoji: '👟', brand: '아디다스골프', name: '남성 골프화',           price: null },
         ]
       },
       {
         name: '여성의류', ico: '👗',
         items: [
-          { img: 'women-1.jpg', emoji: '👗', brand: '잭니클라우스',   name: '여성 골프 스커트',   price: 56430 },
-          { img: 'women-2.jpg', emoji: '👚', brand: '마스터바니',     name: '슬리브리스 니트',    price: 177200 },
-          { img: 'women-3.jpg', emoji: '👗', brand: '와이드앵글',     name: '여성 골프 원피스',   price: 66300 },
-          { img: 'women-4.jpg', emoji: '🧥', brand: '세인트앤드류스', name: '니트 가디건',        price: 534000 },
-          { img: 'women-5.jpg', emoji: '👚', brand: '나이키골프',     name: '여성 반팔 티셔츠',   price: 59800 },
+          { img: 'women-1.jpg',  emoji: '👗', brand: '잭니클라우스',   name: '여성 골프 스커트',      price: 56430 },
+          { img: 'women-2.jpg',  emoji: '👚', brand: '마스터바니',     name: '슬리브리스 니트',       price: 177200 },
+          { img: 'women-3.jpg',  emoji: '👗', brand: '와이드앵글',     name: '여성 골프 원피스',      price: 66300 },
+          { img: 'women-4.jpg',  emoji: '🧥', brand: '세인트앤드류스', name: '니트 가디건',           price: 534000 },
+          { img: 'women-5.jpg',  emoji: '👚', brand: '나이키골프',     name: '여성 반팔 티셔츠',      price: 59800 },
+          { img: 'women-6.jpg',  emoji: '👗', brand: '아디다스골프',   name: '여성 골프 스커트',      price: null },
+          { img: 'women-7.jpg',  emoji: '👚', brand: '언더아머',       name: '여성 골프 폴로',        price: null },
+          { img: 'women-8.jpg',  emoji: '👚', brand: '데상트골프',     name: '여성 반팔 티셔츠',      price: null },
+          { img: 'women-9.jpg',  emoji: '👗', brand: '까스텔바작',     name: '여성 골프 원피스',      price: null },
+          { img: 'women-10.jpg', emoji: '👚', brand: '르꼬끄골프',     name: '여성 골프 티셔츠',      price: null },
+          { img: 'women-11.jpg', emoji: '👗', brand: '핑',             name: '여성 골프 스커트',      price: null },
+          { img: 'women-12.jpg', emoji: '👚', brand: '테일러메이드',   name: '여성 골프 반팔 티셔츠', price: null },
+          { img: 'women-13.jpg', emoji: '👗', brand: '캘러웨이',       name: '여성 골프 스커트',      price: null },
+          { img: 'women-14.jpg', emoji: '👖', brand: '잭니클라우스',   name: '여성 골프 팬츠',        price: null },
+          { img: 'women-15.jpg', emoji: '🧥', brand: '와이드앵글',     name: '여성 바람막이',         price: null },
+          { img: 'women-16.jpg', emoji: '👚', brand: '볼빅',           name: '여성 골프 티셔츠',      price: null },
+          { img: 'women-17.jpg', emoji: '🧢', brand: '타이틀리스트',   name: '여성 골프 모자',        price: null },
+          { img: 'women-18.jpg', emoji: '👟', brand: '풋조이',         name: '여성 골프화',           price: null },
         ]
       },
       {
         name: '장갑', ico: '🧤',
         items: [
-          { img: 'glove-1.jpg', emoji: '🧤', brand: '풋조이',       name: '위어솦 장갑',      price: 23650 },
-          { img: 'glove-2.jpg', emoji: '🧤', brand: '타이틀리스트', name: '프로페셔널 장갑',  price: 22000 },
-          { img: 'glove-3.jpg', emoji: '🧤', brand: '캘러웨이',     name: '다우코어 투어',    price: 16500 },
-          { img: 'glove-4.jpg', emoji: '🧤', brand: '미즈노',       name: '엘리트 양피 장갑', price: 9900 },
-          { img: 'glove-5.jpg', emoji: '🧤', brand: '젝시오',       name: '프리미엄 실리콘',  price: 19880 },
+          { img: 'glove-1.jpg',  emoji: '🧤', brand: '풋조이',       name: '위어솦 장갑',      price: 23650 },
+          { img: 'glove-2.jpg',  emoji: '🧤', brand: '타이틀리스트', name: '프로페셔널 장갑',  price: 22000 },
+          { img: 'glove-3.jpg',  emoji: '🧤', brand: '캘러웨이',     name: '다우코어 투어',    price: 16500 },
+          { img: 'glove-4.jpg',  emoji: '🧤', brand: '미즈노',       name: '엘리트 양피 장갑', price: 9900 },
+          { img: 'glove-5.jpg',  emoji: '🧤', brand: '젝시오',       name: '프리미엄 실리콘',  price: 19880 },
+          { img: 'glove-6.jpg',  emoji: '🧤', brand: '풋조이',       name: '스타솦 장갑',      price: null },
+          { img: 'glove-7.jpg',  emoji: '🧤', brand: '나이키골프',   name: '남성 골프장갑',    price: null },
+          { img: 'glove-8.jpg',  emoji: '🧤', brand: '아디다스골프', name: '골프장갑',         price: null },
+          { img: 'glove-9.jpg',  emoji: '🧤', brand: '핑',           name: '남성 골프장갑',    price: null },
+          { img: 'glove-10.jpg', emoji: '🧤', brand: '볼빅',         name: '골프장갑',         price: null },
+          { img: 'glove-11.jpg', emoji: '🧤', brand: '브리지스톤',   name: '골프장갑',         price: null },
+          { img: 'glove-12.jpg', emoji: '🧤', brand: '스릭슨',       name: '올웨더 장갑',      price: null },
+          { img: 'glove-13.jpg', emoji: '🧤', brand: '테일러메이드', name: '골프장갑',         price: null },
+          { img: 'glove-14.jpg', emoji: '🧤', brand: '캘러웨이',     name: '웨더 스판 장갑',   price: null },
+          { img: 'glove-15.jpg', emoji: '🧤', brand: '혼마',         name: '골프장갑',         price: null },
+          { img: 'glove-16.jpg', emoji: '🧤', brand: '던롭',         name: '골프장갑',         price: null },
+          { img: 'glove-17.jpg', emoji: '🧤', brand: '르꼬끄골프',   name: '골프장갑',         price: null },
+          { img: 'glove-18.jpg', emoji: '🧤', brand: '마루망',       name: '골프장갑',         price: null },
         ]
       },
       {
         name: '골프공', ico: '⛳',
         items: [
-          { img: 'ball-1.jpg', emoji: '⛳', brand: '타이틀리스트', name: '프로 V1 (12구)',     price: 68750 },
-          { img: 'ball-2.jpg', emoji: '⛳', brand: '테일러메이드', name: 'TP5 (12구)',         price: 51400 },
-          { img: 'ball-3.jpg', emoji: '⛳', brand: '캘러웨이',     name: '크롬 소프트 (12구)', price: 52000 },
-          { img: 'ball-4.jpg', emoji: '⛳', brand: '브리지스톤',   name: '투어 B XS (12구)',   price: 55000 },
-          { img: 'ball-5.jpg', emoji: '⛳', brand: '스릭슨',       name: 'Z-STAR XV (12구)',   price: 43030 },
+          { img: 'ball-1.jpg',  emoji: '⛳', brand: '타이틀리스트', name: '프로 V1 (12구)',           price: 68750 },
+          { img: 'ball-2.jpg',  emoji: '⛳', brand: '테일러메이드', name: 'TP5 (12구)',               price: 51400 },
+          { img: 'ball-3.jpg',  emoji: '⛳', brand: '캘러웨이',     name: '크롬 소프트 (12구)',       price: 52000 },
+          { img: 'ball-4.jpg',  emoji: '⛳', brand: '브리지스톤',   name: '투어 B XS (12구)',         price: 55000 },
+          { img: 'ball-5.jpg',  emoji: '⛳', brand: '스릭슨',       name: 'Z-STAR XV (12구)',         price: 43030 },
+          { img: 'ball-6.jpg',  emoji: '⛳', brand: '타이틀리스트', name: '프로 V1x (12구)',          price: null },
+          { img: 'ball-7.jpg',  emoji: '⛳', brand: '타이틀리스트', name: 'AVX (12구)',               price: null },
+          { img: 'ball-8.jpg',  emoji: '⛳', brand: '캘러웨이',     name: '슈퍼소프트 (12구)',        price: null },
+          { img: 'ball-9.jpg',  emoji: '⛳', brand: '테일러메이드', name: '투어 리스폰스 (12구)',     price: null },
+          { img: 'ball-10.jpg', emoji: '⛳', brand: '스릭슨',       name: '소프트 필 (12구)',         price: null },
+          { img: 'ball-11.jpg', emoji: '⛳', brand: '브리지스톤',   name: 'e6 (12구)',                price: null },
+          { img: 'ball-12.jpg', emoji: '⛳', brand: '볼빅',         name: '비비드 (12구)',            price: null },
+          { img: 'ball-13.jpg', emoji: '⛳', brand: '젝시오',       name: '리바운드 드라이브 (12구)', price: null },
+          { img: 'ball-14.jpg', emoji: '⛳', brand: '혼마',         name: 'D1 (12구)',                price: null },
+          { img: 'ball-15.jpg', emoji: '⛳', brand: '던롭',         name: 'DDH 골프공 (12구)',        price: null },
+          { img: 'ball-16.jpg', emoji: '⛳', brand: '핑',           name: '골프공 (12구)',            price: null },
+          { img: 'ball-17.jpg', emoji: '⛳', brand: '미즈노',       name: 'RB 골프공 (12구)',         price: null },
+          { img: 'ball-18.jpg', emoji: '⛳', brand: '캘러웨이',     name: '워버드 (12구)',            price: null },
         ]
       },
     ];
@@ -341,6 +438,15 @@
       if (it.link) return it.link;
       const 검색어 = encodeURIComponent(`${it.brand} ${it.name}`);
       return `https://www.coupang.com/np/search?q=${검색어}`;
+    }
+
+    /* 가격 칸을 만듭니다.
+       아직 확인 안 한 상품(price 가 null)은 숫자 대신 안내 문구를 보여줍니다.
+       없는 가격을 지어내지 않기 위한 장치입니다. */
+    function 가격칸(it) {
+      return it.price
+        ? `<div class="price">${it.price.toLocaleString()}원</div>`
+        : `<div class="price ask">쿠팡에서 확인</div>`;
     }
 
     function thumb(it) {
@@ -373,8 +479,9 @@
       // 3. 구역마다 [제목 + 1위 큰카드 + 2~5위 줄] 을 만들어 넣기
       document.getElementById('board').innerHTML = 보여줄구역.map(c => {
 
-        const 일위    = c.items[0];
-        const 나머지  = c.items.slice(1);   // 2위부터 끝까지
+        const 일위     = c.items[0];
+        const 나머지   = c.items.slice(1);   // 2위부터 끝까지
+        const 숨긴개수 = Math.max(0, c.items.length - 5);   // 6위부터는 접어둠
 
         return `
           <div class="section">
@@ -391,30 +498,54 @@
                 <span class="crown">👑 1위</span>
                 <div class="brand">${일위.brand}</div>
                 <div class="name">${일위.name}</div>
-                <div class="price">${일위.price.toLocaleString()}원</div>
+                ${가격칸(일위)}
               </div>
             </a>
 
             <div class="rows">
               ${나머지.map((it, i) => {
                 const 순위 = i + 2;    // 나머지의 첫 번째가 2위이므로
+                // 5위까지만 처음에 보이고, 6위부터는 접어둡니다.
+                const 접기 = 순위 > 5 ? ' hid' : '';
                 return `
-                  <a class="row" href="${링크(it)}" target="_blank" rel="noopener noreferrer">
+                  <a class="row${접기}" href="${링크(it)}" target="_blank" rel="noopener noreferrer">
                     <div class="num s${순위}">${순위}</div>
                     ${thumb(it)}
                     <div class="info">
                       <div class="brand">${it.brand}</div>
                       <div class="name">${it.name}</div>
                     </div>
-                    <div class="price">${it.price.toLocaleString()}원</div>
+                    ${가격칸(it)}
                   </a>
                 `;
               }).join('')}
             </div>
 
+            ${숨긴개수 ? `
+              <button class="more" data-count="${숨긴개수}" data-open="0" onclick="더보기(this)">
+                ${숨긴개수}개 더보기
+              </button>` : ''}
+
           </div>
         `;
       }).join('');
+    }
+
+    /* 더보기 / 접기 버튼입니다.
+       6위부터의 줄에 붙은 hid 를 떼면 나타나고, 다시 붙이면 사라집니다. */
+    function 더보기(btn) {
+      const 구역   = btn.closest('.section');
+      const 펼쳐짐 = btn.dataset.open === '1';
+
+      구역.querySelectorAll('.rows .row').forEach((줄, i) => {
+        if (i >= 4) 줄.classList.toggle('hid', 펼쳐짐);   // i=4 가 6위
+      });
+
+      btn.dataset.open = 펼쳐짐 ? '0' : '1';
+      btn.textContent  = 펼쳐짐 ? `${btn.dataset.count}개 더보기` : '접기';
+
+      // 접을 때 화면이 갑자기 아래로 튀지 않도록 구역 맨 위로 올려줍니다.
+      if (펼쳐짐) 구역.scrollIntoView({ block: 'start' });
     }
 
     // 페이지가 열리자마자 전체를 보여줍니다.
